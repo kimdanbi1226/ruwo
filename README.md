@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S04: 공통 헤더·푸터 및 재사용 로더 구축. 메뉴는 미확정. 실제 번역 기능 미구현.
+S05: 서비스 구조 및 사용자 흐름 설계안 등록 (docs/service-architecture.md). 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존성 없음.
