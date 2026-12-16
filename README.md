@@ -1,2 +1,32 @@
-# ruwo
+# RUWO · 루워
+
 Korean–Chinese AI translation platform. Be yourself in any language.
+
+어떤 언어로도 나답게.
+
+## 개발 상태
+S02: 기본 HTML 및 폴더 구조. 실제 번역 기능 미구현.
+
+## 기술 및 구조
+HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존성 없음.
+
+- index.html: 메인 진입점
+- assets/: 승인된 브랜드 자산
+- css/: 공통 및 페이지별 스타일
+- js/: 공통 및 기능별 스크립트, 번역 엔진 어댑터
+- components/: 공통 UI
+- data/: 언어 설정 및 테스트 데이터
+- tests/: 검증 자료
+
+## 실행
+프로젝트 상위 폴더에서 `python3 -m http.server 8000` 실행 후 `http://localhost:8000/ruwo/` 접속 (폴더명이 ruwo인 경우).
+GitHub Pages 예정 주소: https://kimdanbi1226.github.io/ruwo/
+배포 설정 및 실제 접속 검증은 별도 진행.
+
+## 개발 원칙
+- 하위 경로 /ruwo/를 고려하여 상대 경로 및 모듈 기준 URL 사용.
+- 확정된 브랜드 자산 유지. 미확정 메뉴, 디자인 및 기능 임의 추가 금지.
+- API 선정 및 연동 전 실제 번역 제공을 주장하지 않음.
+- 공개 저장소에 API 키, 인증 정보, 개인정보를 포함하지 않음.
+- 번역 품질은 의미 보존, 정확성, 자연스러움, 문맥, 말투, 용어, 숫자·단위·고유명사, 추가·누락 기준으로 검증.
+- 단계별 변경 범위, 커밋, 검증 결과 및 제한 사항 기록.
