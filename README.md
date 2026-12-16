@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S09: 번역 엔진/API 비교 및 조건부 선정안 등록 (docs/engine-selection.md). 외부 연결 승인 및 품질 실측 대기. S07 로컬 인터랙션 유지. 번역·복사 버튼은 비활성화. 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
+S09 개정: 비용 0원 필수, 브라우저 로컬 번역 모델 우선 검증 (docs/engine-selection.md). 유료 API 제외, 실제 모델 검증 대기. S07 로컬 인터랙션 유지. 번역·복사 버튼은 비활성화. 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존성 없음.
