@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S11 부분: 양방향 추론 실험 코드 및 mock 테스트 추가 (docs/local-translation.md). 공개 화면 미연결, 실제 모델 검증 차단. S07 로컬 인터랙션 유지. 번역·복사 버튼은 비활성화. 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
+S11 부분: 양방향 추론 실험 코드 및 mock 테스트 추가 (docs/local-translation.md). 메인 화면 미연결, 별도 엔진 검증실 lab/index.html 추가. 실제 모델 검증 대기. S07 로컬 인터랙션 유지. 번역·복사 버튼은 비활성화. 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 빌드 도구 없음. 실험용 엔진 모듈만 버전 고정 외부 라이브러리를 지연 로딩하며 공개 UI에는 미연결.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>루워 | 엔진 검증실</title>
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/engine-lab.css">
+<script type="module" src="../js/pages/engine-lab.js"></script>
+</head>
+<body>
+<main class="lab">
+<header><a href="../"><img src="../assets/logo/primary.svg" alt="루워 홈" width="112" height="25"></a><p class="status">개발 전용 · 공개 번역 서비스 아님</p></header>
+<h1>번역 엔진 검증실</h1>
+<p>무료 브라우저 번역 모델의 실행 가능성을 확인하는 실험 페이지입니다. 번역 품질은 검증되지 않았습니다.</p>
+<section class="lab-card" aria-labelledby="setup-title">
+<h2 id="setup-title">1. 모델 준비</h2>
+<p>최초 실행 시 모델 가중치 약 764MB와 실행 라이브러리를 외부 정적 파일 서버에서 다운로드합니다. Wi-Fi 환경과 충분한 메모리를 권장합니다. 실행은 기기 내에서 수행하도록 설계되었으나 외부 코드의 네트워크 동작은 아직 검증되지 않았으므로 개인정보나 업무 기밀을 입력하지 마세요.</p>
+<p class="status">M2M100 418M · Q8 · WASM · 유료 API 미사용. 취소 후 일부 다운로드 캐시가 남을 수 있습니다.</p>
+<label class="lab-consent"><input id="consent" type="checkbox" disabled> 다운로드 용량과 실험 목적을 확인했습니다.</label>
+<div class="lab-actions"><button id="load" class="button button--primary" disabled>모델 준비 시작</button><button id="cancel" class="button" disabled>모델 종료 / 취소</button></div>
+<p id="model-status" role="status" class="status">모델 미실행</p>
+<progress id="progress" hidden aria-label="현재 파일 다운로드 진행률"></progress>
+<p id="file-progress" class="status"></p>
+</section>
+<section class="lab-card" aria-labelledby="translate-title">
+<h2 id="translate-title">2. 양방향 번역 테스트</h2>
+<label for="direction">번역 방향</label>
+<select id="direction" class="field" disabled><option value="ko">한국어 → 중국어</option><option value="zh-Hans">중국어 → 한국어</option></select>
+<div class="lab-actions"><button id="sample" class="button" disabled>검증용 예문 넣기</button></div>
+<label for="input">원문 (실험용 최대 200자)</label>
+<textarea id="input" class="field" rows="4" autocomplete="off" spellcheck="false" disabled></textarea>
+<p id="count" class="status">0 / 200자</p>
+<button id="translate" class="button button--primary" disabled>번역 테스트</button>
+<h3>실제 모델 출력</h3>
+<div id="output" class="lab-output" aria-live="polite">모델 실행 결과가 여기에 표시됩니다.</div>
+<p id="translation-status" class="status" role="status"></p>
+<button id="copy" class="button" disabled>결과 복사</button>
+</section>
+<p class="status">결과는 저장하거나 전송하도록 구현하지 않았습니다. 모델/외부 라이브러리 동작 및 개인정보 보호 검증은 별도입니다.</p>
+<a href="../">메인 홈페이지로 돌아가기</a>
+</main>
+</body>
+</html>
