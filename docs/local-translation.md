@@ -10,3 +10,6 @@ Node v22.16.0: node --test tests/*.test.mjs, 12 pass / 0 fail / 0 skip. 로컬 �
 
 ## S11 실험 페이지
 lab/index.html: 메인 메뉴 미연결, 검색 비노출 요청(noindex, 접근 제한 아님). 명시적 동의 후 764MB급 모델 로딩, 파일별 진행률, 취소, 양방향 예문, 실제 worker 결과, 경과 시간, 복사. 개인정보/기밀 입력 금지. 실제 다운로드/브라우저 추론 및 의존 라이선스 최종 검증은 아직 미완료. 공개 메인 화면 변경 없음.
+
+## 비교 검증
+사용자 브라우저 M2M100 중국어→한국어 실행 성공 1.21초. 입력: 我是韩国人，你是哪国人？你会说中文吗？ 출력: 한국인인데, 당신은 어떤 나라인 것인가? 마지막 질문 누락 및 부자연스러움으로 사례 불합격. A 전체/B Intl.Segmenter 문장별/C Chrome Translator API 비교 기능 추가. 문장 분리로 의미 보존 보장 불가. Chrome availability, 명시적 다운로드 동의, create, monitor, translate, destroy 연결. 지원 및 실제 품질 미검증. https://developer.chrome.com/docs/ai/translator-api
