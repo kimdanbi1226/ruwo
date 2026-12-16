@@ -9,17 +9,31 @@
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/layout.css">
   <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/shell.css">
   <link rel="stylesheet" href="./css/pages/index.css">
+  <script type="module" src="./js/common/site-shell.js"></script>
   <title>루워(RUWO)</title>
 </head>
-<body>
-  <header id="site-header"></header>
-  <main id="main-content" class="container development-shell">
-    <img class="brand-logo" src="./assets/logo/primary.svg" alt="RUWO" width="306" height="66">
+<body class="site-shell">
+  <a class="skip-link" href="#main-content">본문 바로가기</a>
+  <header id="site-header" class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="./" aria-label="루워 홈" data-site-path="">
+        <img src="./assets/logo/primary.svg" data-site-src="assets/logo/primary.svg" alt="RUWO" width="306" height="66">
+      </a>
+      <!-- Navigation will be added only after destinations are approved. -->
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1" class="container development-shell">
     <h1>루워(RUWO)</h1>
     <p>어떤 언어로도 나답게.</p>
     <p>개발 중입니다. 실제 번역 기능은 아직 제공하지 않습니다.</p>
   </main>
-  <footer id="site-footer"></footer>
+  <footer id="site-footer" class="site-footer">
+    <div class="container site-footer__inner">
+      <span class="site-footer__name">루워(RUWO)</span>
+      <span class="site-footer__slogan">어떤 언어로도 나답게.</span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S03: 브랜드 SVG와 공통 CSS 기반 구축. 실제 번역 기능 미구현.
+S04: 공통 헤더·푸터 및 재사용 로더 구축. 메뉴는 미확정. 실제 번역 기능 미구현.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존성 없음.
@@ -14,7 +14,8 @@ HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존
 - assets/: 승인된 브랜드 자산
 - css/: 공통 및 페이지별 스타일
 - js/: 공통 및 기능별 스크립트, 번역 엔진 어댑터
-- components/: 공통 UI
+- components/: 공통 HTML 조각 (정적 대체 마크업과 동기화)
+- js/common/site-shell.js: 공통 조각 로더 및 사이트 기준 URL 처리
 - data/: 언어 설정 및 테스트 데이터
 - tests/: 검증 자료
 - docs/: 브랜드 및 개발 기준
