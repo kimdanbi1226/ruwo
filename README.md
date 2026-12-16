@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S02: 기본 HTML 및 폴더 구조. 실제 번역 기능 미구현.
+S03: 브랜드 SVG와 공통 CSS 기반 구축. 실제 번역 기능 미구현.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존성 없음.
@@ -17,6 +17,7 @@ HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존
 - components/: 공통 UI
 - data/: 언어 설정 및 테스트 데이터
 - tests/: 검증 자료
+- docs/: 브랜드 및 개발 기준
 
 ## 실행
 프로젝트 상위 폴더에서 `python3 -m http.server 8000` 실행 후 `http://localhost:8000/ruwo/` 접속 (폴더명이 ruwo인 경우).

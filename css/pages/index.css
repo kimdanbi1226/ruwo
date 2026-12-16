@@ -1,0 +1,3 @@
+/* S03 temporary development page only. Replace in S06. */
+.development-shell { padding-block: var(--space-12); }
+.development-shell .brand-logo { display: block; width: 9rem; height: auto; margin-block-end: var(--space-8); }
