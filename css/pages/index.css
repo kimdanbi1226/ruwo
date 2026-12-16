@@ -33,3 +33,10 @@
   .translator__actions { padding: var(--space-4); }
   .translator__submit { width: 100%; }
 }
+
+/* S07: native selects and local counter; existing panel geometry unchanged. */
+.translator__select { max-width: 100%; min-width: 0; min-height: var(--control-min); border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--color-surface); padding: var(--space-1) var(--space-2); font-weight: var(--weight-semibold); cursor: pointer; }
+.translator__select:hover:not(:disabled) { border-color: var(--color-border); }
+.translator__select:disabled { cursor: not-allowed; }
+#character-count { font-variant-numeric: tabular-nums; }
+.translator__panel textarea:lang(zh) { line-height: var(--leading-zh); }

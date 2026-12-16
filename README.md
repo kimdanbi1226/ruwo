@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S06: 메인 번역 인터페이스 검토 초안 등록 (docs/interface-design.md). 미구현 조작은 비활성화. 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
+S07: 언어 선택·전환, 원문 삭제 및 글자 수 로컬 인터랙션 구현. 번역·복사 버튼은 비활성화. 메뉴·세부 기능 미확정. 실제 번역 기능 미구현.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존성 없음.
@@ -24,6 +24,9 @@ HTML, CSS, Vanilla JavaScript 기반 MPA. 초기 빌드 도구 및 외부 의존
 프로젝트 상위 폴더에서 `python3 -m http.server 8000` 실행 후 `http://localhost:8000/ruwo/` 접속 (폴더명이 ruwo인 경우).
 GitHub Pages 예정 주소: https://kimdanbi1226.github.io/ruwo/
 배포 설정 및 실제 접속 검증은 별도 진행.
+
+## 로컬 상태 테스트
+Node.js 환경에서 `node --test tests/translation-state.test.mjs` 실행. 사이트 자체에는 Node.js 런타임이 필요하지 않음.
 
 ## 개발 원칙
 - 하위 경로 /ruwo/를 고려하여 상대 경로 및 모듈 기준 URL 사용.

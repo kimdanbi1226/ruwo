@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/shell.css">
   <link rel="stylesheet" href="./css/pages/index.css">
   <script type="module" src="./js/common/site-shell.js"></script>
+  <script type="module" src="./js/pages/translator.js"></script>
   <title>루워(RUWO)</title>
 </head>
 <body class="site-shell">
@@ -31,19 +32,19 @@
     </section>
     <section class="translator" aria-label="한중 번역" aria-describedby="service-status">
       <div class="translator__languages">
-        <div class="translator__language"><span class="translator__label">원문 언어</span><strong>한국어</strong></div>
-        <button type="button" class="button translator__swap" aria-label="언어 전환 (준비 중)" disabled>
+        <div class="translator__language"><label class="translator__label" for="source-language">원문 언어</label><select id="source-language" class="translator__select" disabled><option value="ko" selected>한국어</option><option value="zh-Hans">중국어 (간체)</option></select></div>
+        <button type="button" id="swap-languages" class="button translator__swap" aria-label="언어 전환" disabled>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>
         </button>
-        <div class="translator__language"><span class="translator__label">번역 언어</span><strong lang="zh-Hans">中文</strong><span class="translator__language-name">중국어</span></div>
+        <div class="translator__language"><label class="translator__label" for="target-language">번역 언어</label><select id="target-language" class="translator__select" disabled><option value="ko">한국어</option><option value="zh-Hans" selected>중국어 (간체)</option></select></div>
       </div>
       <div class="translator__panels">
         <div class="translator__panel translator__panel--source">
           <label for="source-text" class="visually-hidden">번역할 한국어 텍스트</label>
           <textarea id="source-text" lang="ko" placeholder="번역할 내용을 입력하세요." spellcheck="false" autocomplete="off"></textarea>
           <div class="translator__tools">
-            <span class="translator__label">원문</span>
-            <button type="button" class="button translator__tool" disabled aria-label="원문 삭제 (준비 중)">삭제</button>
+            <span id="character-count" class="translator__label" aria-label="입력 글자 수">0자</span>
+            <button type="button" id="clear-source" class="button translator__tool" disabled aria-label="원문 삭제">삭제</button>
           </div>
         </div>
         <div class="translator__panel translator__panel--target">
@@ -54,6 +55,7 @@
           </div>
         </div>
       </div>
+      <p id="local-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
       <div class="translator__actions">
         <p id="service-status" class="status">개발 중 · 실제 번역 기능은 아직 제공하지 않습니다. 입력한 내용은 전송되지 않습니다.</p>
         <button type="button" class="button button--primary translator__submit" disabled>번역하기</button>
