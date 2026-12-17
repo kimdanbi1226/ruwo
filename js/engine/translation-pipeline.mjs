@@ -1,9 +1,9 @@
 import {improveTranslation} from "./quality.mjs";
 import {splitSentences} from "./sentence-translation.mjs";
 import {sourceVariant} from "./source-normalization.mjs";
-export const PIPELINE_VERSION="ruwo-pipeline-2";
+import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs";
+export const PIPELINE_VERSION="ruwo-pipeline-3";
 const questions=t=>(t.match(/[?？]/g)||[]).length;
-const digits=t=>(t.normalize("NFKC").match(/\d+(?:\.\d+)?/g)||[]).sort().join("|");
 const quoted=t=>/["“”‘’「」『』]/u.test(t);
 export async function translateWithQuality({text,source,target,signal,translate,onRetry=()=>{}}){
  const check=()=>{if(signal?.aborted)throw new DOMException("취소됨","AbortError");};
@@ -21,8 +21,9 @@ export async function translateWithQuality({text,source,target,signal,translate,
    onRetry();check();const altRaw=await translate({...request,text:variant.text});check();
    const alt=improveTranslation({text,source,raw:altRaw});
    const candidateWarnings=[...alt.warnings,...(questions(text)>questions(alt.text)?["질문 문장 누락 또는 문장부호 확인"]:[])];
-   const eligible=alt.text!==base.text&&candidateWarnings.length<warnings.length&&candidateWarnings.every(w=>warnings.includes(w))&&digits(text)===digits(alt.text);
-   return {...original,retry:{strategy:"source-variant",variant:variant.id,candidate:alt.text,eligible,warnings:candidateWarnings,ms:performance.now()-start,decision:"retain-original"}};
+   const evidence=evaluateCandidate({text,base:base.text,candidate:alt.text,warnings,candidateWarnings});
+   const adopt=evidence.eligible&&verifiedWalkingInsertion({text,source,target,variant:variant.id,base:base.text,candidate:alt.text,warnings,candidateWarnings});
+   return {...original,...(adopt?{text:alt.text,changes:[...base.changes,"verified-walking-insertion"],warnings:candidateWarnings}:{}),retry:{strategy:"source-variant",variant:variant.id,candidate:alt.text,...evidence,warnings:candidateWarnings,ms:performance.now()-start,decision:adopt?"adopt-verified-insertion":"retain-original"}};
   }catch(e){check();return {...original,retry:{strategy:"source-variant",decision:"retry-failed",error:String(e.message||e),ms:performance.now()-start}};}
  }
  const parts=splitSentences(text,source);
@@ -33,9 +34,9 @@ export async function translateWithQuality({text,source,target,signal,translate,
  onRetry();const outputs=[];
  for(const part of parts){check();const r=await translate({...request,text:part});check();const q=improveTranslation({text:part,source,raw:r});outputs.push(q);}
  const candidate=outputs.map(x=>x.text.trim()).join(target==="ko"?" ":"");
- const candidateWarnings=outputs.flatMap(x=>x.warnings);
- const evidence=questions(candidate)>=questions(text)&&questions(candidate)>questions(base.text)&&digits(text)===digits(candidate)&&!candidateWarnings.length;
+ const candidateWarnings=[...new Set([...outputs.flatMap(x=>x.warnings),...improveTranslation({text,source,raw:candidate}).warnings,...(questions(text)>questions(candidate)?["질문 문장 누락 또는 문장부호 확인"]:[])])];
+ const evidence=evaluateCandidate({text,base:base.text,candidate,warnings,candidateWarnings});
  // Candidate is a suggestion only: punctuation/number checks cannot establish semantic equivalence.
- return {...original,retry:{candidate,eligible:evidence,warnings:[...new Set(candidateWarnings)],segments:parts.length,ms:performance.now()-start,decision:"retain-original"}};
+ return {...original,retry:{candidate,...evidence,warnings:[...new Set(candidateWarnings)],segments:parts.length,ms:performance.now()-start,decision:"retain-original"}};
  }catch(e){check();return {...original,retry:{decision:"retry-failed",error:String(e.message||e),ms:performance.now()-start}};}
 }

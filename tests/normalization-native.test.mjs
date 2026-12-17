@@ -4,7 +4,7 @@ import {translateWithQuality} from "../js/engine/translation-pipeline.mjs";
 import {sourceVariant} from "../js/engine/source-normalization.mjs";
 import {createNativeTranslator} from "../js/engine/native-translator.mjs";
 const run=(text,translate)=>translateWithQuality({text,source:"zh-Hans",target:"ko",translate});
-test("source variant can recover walking in mock inference, not silently replace",async()=>{const r=await run("走到车站需要多久？",async({text})=>text.startsWith("步行")?"역까지 걸어서 얼마나 걸립니까?":"역까지 얼마나 걸립니까?");assert.equal(r.retry.eligible,true);assert.equal(r.retry.candidate,"역까지 걸어서 얼마나 걸립니까?");assert.equal(r.text,r.raw);});
+test("source variant adopts only exact verified walking insertion",async()=>{const r=await run("走到车站需要多久？",async({text})=>text.startsWith("步行")?"역까지 걸어서 얼마나 걸립니까?":"역까지 얼마나 걸립니까?");assert.equal(r.retry.eligible,true);assert.equal(r.retry.candidate,"역까지 걸어서 얼마나 걸립니까?");assert.equal(r.text,"역까지 걸어서 얼마나 걸립니까?");assert.equal(r.retry.decision,"adopt-verified-insertion");});
 test("normal output only one inference",async()=>{let n=0;const r=await run("走到车站需要多久？",async()=>{n++;return "역까지 걸어서 얼마나 걸립니까?";});assert.equal(n,1);assert.equal(r.retry,null);});
 test("variant not applied to quotation",()=>assert.equal(sourceVariant({text:"‘走到车站需要多久？’",source:"zh-Hans",warnings:["도보 이동 의미 확인"]}),null));
 test("numeric mismatch disqualifies candidate",async()=>{const r=await run("走到2号车站需要多久？",async({text})=>text.startsWith("步行")?"3번 역까지 걸어서 얼마나 걸립니까?":"2번 역까지 얼마나 걸립니까?");assert.equal(r.retry.eligible,false);});
