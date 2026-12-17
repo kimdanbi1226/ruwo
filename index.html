@@ -51,14 +51,14 @@
           <div class="translator__output" id="translation-result" role="status">번역 결과가 여기에 표시됩니다.</div>
           <div class="translator__tools">
             <span class="translator__label">번역 결과</span>
-            <button type="button" class="button translator__tool" disabled aria-label="번역 결과 복사 (준비 중)">복사</button>
+            <button type="button" id="copy-result" class="button translator__tool" disabled aria-label="번역 결과 복사">복사</button>
           </div>
         </div>
       </div>
       <p id="local-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
       <div class="translator__actions">
-        <p id="service-status" class="status">개발 중 · 실제 번역 기능은 아직 제공하지 않습니다. 입력한 내용은 전송되지 않습니다.</p>
-        <button type="button" class="button button--primary translator__submit" disabled>번역하기</button>
+        <div><p id="service-status" class="status" role="status">검증용 베타 · Chrome 내장 번역을 사용합니다. 품질 검증 전이며 기밀 입력은 피하세요.</p><label class="status"><input id="native-consent" type="checkbox" disabled> 브라우저 언어 모델 다운로드에 동의합니다.</label></div>
+        <button type="button" id="translate-submit" class="button button--primary translator__submit" disabled>번역하기</button>
       </div>
     </section>
   </main>

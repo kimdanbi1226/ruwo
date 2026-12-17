@@ -48,12 +48,12 @@
 <section class="lab-card" aria-labelledby="batch-title">
 <h2 id="batch-title">3. 고정 문장 일괄 품질 평가</h2>
 <p>5개 분야 × 6개 문장쌍 = 양방향 60개 입력. 참조 번역은 평가용이며 실제 엔진에 전달하지 않습니다.</p>
-<label for="batch-size">평가 범위</label><select id="batch-size" class="field"><option value="10">간단 검증 10개 (분야·방향별 1개)</option><option value="60">전체 60개</option></select>
-<div class="lab-consent"><input type="checkbox" id="batch-whole" checked><label for="batch-whole">A. 전체 문장</label></div>
-<div class="lab-consent"><input type="checkbox" id="batch-split" checked><label for="batch-split">B. 문장 분리</label></div>
+<label for="batch-size">평가 범위</label><select id="batch-size" class="field"><option value="10">간단 검증 10개 (분야·방향별 1개)</option><option value="60" selected>전체 60개</option></select>
+<div class="lab-consent"><input type="checkbox" id="batch-whole"><label for="batch-whole">A. 전체 문장</label></div>
+<div class="lab-consent"><input type="checkbox" id="batch-split"><label for="batch-split">B. 문장 분리</label></div>
 <div class="lab-consent"><input type="checkbox" id="batch-chrome" checked><label for="batch-chrome">C. Chrome 내장 번역</label></div>
 <label class="lab-consent"><input type="checkbox" id="batch-consent"> Chrome 양방향 모델 다운로드에 동의합니다.</label>
-<p class="status">A/B는 위에서 M2M100 준비 필요. C는 언어 조합별 지원 확인 및 동의 후 실행. 모델 준비 시간은 번역 시간에서 제외합니다.</p>
+<div class="lab-actions"><button id="prepare-ko" class="button" disabled>한→중 모델 준비</button><button id="prepare-zh" class="button" disabled>중→한 모델 준비</button></div><p id="batch-ready" class="status" role="status">양방향 모델 준비 필요</p><p class="status">C는 두 방향을 각각 직접 클릭해 준비한 후 일괄 실행합니다. A/B는 선택한 경우에만 M2M100 준비 필요. 모델 준비 시간 제외.</p>
 <div class="lab-actions"><button id="batch-run" class="button button--primary" disabled>일괄 실행</button><button id="batch-stop" class="button" disabled>일괄 중단</button><button id="batch-export" class="button" disabled>결과 JSON 저장</button></div>
 <progress id="batch-progress" value="0" max="1" aria-label="일괄 진행률"></progress><p id="batch-status" class="status" role="status">실행 전</p>
 <div id="batch-summary"></div><div id="batch-results"></div>

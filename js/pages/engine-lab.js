@@ -3,6 +3,8 @@ import {countCharacters} from "./translation-state.mjs";
 import {translateSegments} from "../engine/sentence-translation.mjs";
 import {CASES} from "../../data/benchmark-cases.mjs";
 import {runBenchmark} from "../engine/benchmark.mjs";
+import {createNativeTranslator} from "../engine/native-translator.mjs";
+const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
 const outputs={whole:"",split:"",chrome:""};
 let busy=null,generation=0,availability=null,chromeSession=null,chromeAbort=null;
@@ -11,8 +13,9 @@ const pair=()=>({source:$("direction").value,target:$("direction").value==="ko"?
 const options=()=>({sourceLanguage:pair().source,targetLanguage:pair().target});
 const availableAPI=()=>globalThis.Translator;
 function render(){
+ $("prepare-ko").disabled=!!busy||!batchNative.supported||!$("batch-consent").checked||batchNative.ready("ko","zh-Hans");$("prepare-zh").disabled=!!busy||!batchNative.supported||!$("batch-consent").checked||batchNative.ready("zh-Hans","ko");
  const selected=modes.filter(m=>$("batch-"+m).checked);
- $("batch-run").disabled=!!busy||loader.status==="loading"||!selected.length||selected.some(m=>m!=="chrome"&&loader.status!=="ready")||(selected.includes("chrome")&&(!availableAPI()||!$("batch-consent").checked));
+ $("batch-run").disabled=!!busy||loader.status==="loading"||!selected.length||selected.some(m=>m!=="chrome"&&loader.status!=="ready")||(selected.includes("chrome")&&(!batchNative.supported||!$("batch-consent").checked||!batchNative.ready("ko","zh-Hans")||!batchNative.ready("zh-Hans","ko")));
  $("batch-stop").disabled=busy!=="batch";$("batch-export").disabled=!!busy||!batchRows.length;
  for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).disabled=!!busy;
  const ready=loader.status==="ready",loading=loader.status==="loading",valid=$("input").value.trim()&&countCharacters($("input").value)<=200;
@@ -23,7 +26,7 @@ function render(){
 }
 function clearResults(){generation++;for(const m of modes){outputs[m]="";$(m+"-output").textContent="실행 결과가 여기에 표시됩니다.";$(m+"-status").textContent="";}}
 function resetChrome(){chromeSession?.destroy?.();chromeSession=null;availability=null;$("chrome-consent").checked=false;$("chrome-availability").textContent="지원 확인을 눌러 주세요.";}
-function stop(){if(busy==="batch"){$("batch-status").textContent="중단됨 · "+batchRows.length+"개 결과 유지";}batchAbort?.abort();batchAbort=null;for(const s of batchSessions.values())s.destroy?.();batchSessions.clear();generation++;chromeAbort?.abort();chromeAbort=null;chromeSession?.destroy?.();chromeSession=null;busy=null;loader.cancel();render();}
+function stop(){batchNative.reset();$("batch-ready").textContent="양방향 모델 준비 필요";if(busy==="batch"){$("batch-status").textContent="중단됨 · "+batchRows.length+"개 결과 유지";}batchAbort?.abort();batchAbort=null;for(const s of batchSessions.values())s.destroy?.();batchSessions.clear();generation++;chromeAbort?.abort();chromeAbort=null;chromeSession?.destroy?.();chromeSession=null;busy=null;loader.cancel();render();}
 const loader=createModelLoader({onState:s=>{
  $("model-status").textContent=({idle:"모델 미실행",loading:"모델 준비 중",ready:"M2M100 모델 준비 완료",error:s.message||"모델 준비 실패"})[s.status];
  $("progress").hidden=s.status!=="loading";
@@ -77,6 +80,9 @@ function summary(){
  $("batch-summary").textContent=modes.map(m=>{const r=batchRows.filter(x=>x.mode===m),ok=r.filter(x=>x.status==="ok");const avg=ok.length?Math.round(ok.reduce((a,x)=>a+x.ms,0)/ok.length):null;return m+": 성공 "+ok.length+"/"+r.length+", 평균 "+(avg===null?"—":avg+"ms")+", 수동 통과 "+r.filter(x=>x.review==="pass").length+", 미평가 "+ok.filter(x=>x.review==="unreviewed").length;}).join(" | ");
 }
 for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).addEventListener("change",render);
+for(const [button,source,target] of [["prepare-ko","ko","zh-Hans"],["prepare-zh","zh-Hans","ko"]]){
+ $(button).addEventListener("click",async()=>{if($(button).disabled)return;const id=++generation;busy="prepare";batchAbort=new AbortController();const signal=batchAbort.signal;render();try{await batchNative.prepare(source,target,{signal,onProgress:p=>{if(id===generation)$("batch-ready").textContent="모델 준비 "+Math.round(p*100)+"%";}});if(id===generation)$("batch-ready").textContent="한→중 "+(batchNative.ready("ko","zh-Hans")?"준비 완료":"미준비")+" / 중→한 "+(batchNative.ready("zh-Hans","ko")?"준비 완료":"미준비");}catch(e){if(id===generation)$("batch-ready").textContent="준비 실패: "+e.message;}finally{if(id===generation){busy=null;batchAbort=null;render();}}});
+}
 $("batch-stop").addEventListener("click",stop);
 $("batch-run").addEventListener("click",async()=>{
  if($("batch-run").disabled)return;
@@ -87,13 +93,7 @@ $("batch-run").addEventListener("click",async()=>{
  try{await runBenchmark({cases,modes:selected,isCurrent:()=>id===generation,onRow:(row,n)=>{batchRows.push(row);appendRow(row);$("batch-progress").value=n;$("batch-status").textContent=n+" / "+$("batch-progress").max+" 실행 완료";summary();},translate:async(c,m)=>{
  let session,start;
  if(m==="chrome"){
- const key=c.source+"-"+c.target,opts={sourceLanguage:c.source,targetLanguage:c.target};
- if(unsupported.has(key))throw new DOMException("언어 조합 미지원","NotSupportedError");
- session=batchSessions.get(key);
- if(!session){const api=availableAPI();const state=await api.availability(opts);if(signal.aborted)throw new Error("중단");if(state==="unavailable"){unsupported.add(key);throw new DOMException("언어 조합 미지원","NotSupportedError");}
- session=await api.create({...opts,signal,monitor(monitor){monitor.addEventListener("downloadprogress",e=>{if(id===generation)$("batch-status").textContent="Chrome 모델 준비 "+Math.round(e.loaded*100)+"%";});}});
- if(signal.aborted){session.destroy?.();throw new Error("중단");}batchSessions.set(key,session);}
- start=performance.now();return {text:await session.translate(c.text,{signal}),ms:performance.now()-start};
+ start=performance.now();const text=await batchNative.translate({text:c.text,source:c.source,target:c.target,signal});return {text,ms:performance.now()-start};
  }
  start=performance.now();const request={text:c.text,source:c.source,target:c.target};
  const text=m==="split"?(await translateSegments({...request,translate:r=>loader.translate(r),isCurrent:()=>id===generation})).text:await loader.translate(request);return {text,ms:performance.now()-start};
