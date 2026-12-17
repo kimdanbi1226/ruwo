@@ -1,7 +1,8 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
 import {applyContextRules,contextWarnings} from "./context-quality.mjs";
 import {semanticQuality} from "./semantic-quality.mjs";
-export const QUALITY_VERSION="ruwo-quality-4";
+import {relationQuality} from "./relation-quality.mjs";
+export const QUALITY_VERSION="ruwo-quality-5";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -51,6 +52,8 @@ export function improveTranslation({text,source,raw}){
  }
  const contextual=applyContextRules({text,source,output});
  if(sameNumbers(output,contextual.text)){output=contextual.text;changes.push(...contextual.changes);}
+ const relation=relationQuality({text,source,output});
+ if(sameNumbers(output,relation.text)){output=relation.text;changes.push(...relation.changes);warnings.push(...relation.warnings);}
  warnings.push(...contextWarnings({text,source,output}));
  return {text:output,raw,changes,warnings:[...new Set(warnings)],version:QUALITY_VERSION};
 }
