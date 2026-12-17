@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {identifyTerms,termQuality} from "../js/engine/term-quality.mjs";
+import {improveTranslation} from "../js/engine/quality.mjs";
+const q=(text,output,source="ko")=>termQuality({text,source,output});
+test("final payment in trade",()=>assert.equal(q("잔금은 납품 후 지급합니다.","余额在交货后支付。").text,"尾款在交货后支付。"));
+test("reverse final payment",()=>assert.equal(q("尾款须在装运前支付。","잔액은 선적 전에 지급해야 합니다.","zh-Hans").text,"잔금은 선적 전에 지급해야 합니다."));
+test("account balance preserved",()=>assert.equal(q("계좌 잔액을 확인해 주세요.","请确认账户余额。").changes.length,0));
+test("mixed balances preserved",()=>assert.equal(q("잔금 지급 후 계좌 잔액을 확인합니다.","支付余额后确认账户余额。").changes.length,0));
+test("cargo freight",()=>assert.equal(q("费用包含运费，但不包含关税。","요금에는 배송비가 포함되어 있지만 관세는 포함하지 않습니다.","zh-Hans").text,"요금에는 운임이 포함되어 있지만 관세는 포함하지 않습니다."));
+test("passenger fares preserved",()=>assert.equal(q("기차 운임을 알려 주세요.","请告知票价。").changes.length,0));
+test("missing document warns",()=>assert.ok(q("선하증권을 보내 주세요.","请发送文件。").warnings.length));
+test("valid document preserved",()=>assert.deepEqual(q("선하증권을 보내 주세요.","请发送提单。").warnings,[]));
+test("legal ambiguity not inferred",()=>assert.equal(q("계약금을 지급합니다.","支付首付。").changes.length,0));
+test("quoted and multi-sentence untouched",()=>assert.equal(q("잔금 지급. 잔액을 확인합니다.","支付余额。确认余额。").changes.length,0));
+test("repeated source concept untouched",()=>assert.equal(q("잔금 지급과 잔금 정산","支付余额和结算").changes.length,0));
+test("source identification is reusable",()=>assert.deepEqual(identifyTerms({text:"상업송장과 포장명세서를 보내 주세요.",source:"ko"}).map(x=>x.id),["packing-list","commercial-invoice"]));
+test("quality integration",()=>assert.equal(improveTranslation({text:"잔금은 납품 후 지급합니다.",source:"ko",raw:"余额在交货后支付。"}).text,"尾款在交货后支付。"));

@@ -2,7 +2,8 @@
 import {applyContextRules,contextWarnings} from "./context-quality.mjs";
 import {semanticQuality} from "./semantic-quality.mjs";
 import {relationQuality} from "./relation-quality.mjs";
-export const QUALITY_VERSION="ruwo-quality-5";
+import {termQuality} from "./term-quality.mjs";
+export const QUALITY_VERSION="ruwo-quality-6";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -41,6 +42,8 @@ export function improveTranslation({text,source,raw}){
  }
  const semantic=semanticQuality({text,source,output});
  if(sameNumbers(output,semantic.text)){output=semantic.text;changes.push(...semantic.changes);warnings.push(...semantic.warnings.filter(w=>w!=="부정·대조 관계 확인"));}
+ const terms=termQuality({text,source,output});
+ if(sameNumbers(output,terms.text)){output=terms.text;changes.push(...terms.changes);warnings.push(...terms.warnings);}
  if(!sameNumbers(text,output))warnings.push("숫자 또는 표기 차이 확인");
  if(source==="ko"){
   if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|少许|一会|片刻|稍等/.test(output))warnings.push("정도·수량 표현 확인");
