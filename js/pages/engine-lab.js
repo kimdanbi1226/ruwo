@@ -1,13 +1,20 @@
 import {createModelLoader} from "../engine/model-loader.mjs";
 import {countCharacters} from "./translation-state.mjs";
 import {translateSegments} from "../engine/sentence-translation.mjs";
+import {CASES} from "../../data/benchmark-cases.mjs";
+import {runBenchmark} from "../engine/benchmark.mjs";
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
 const outputs={whole:"",split:"",chrome:""};
 let busy=null,generation=0,availability=null,chromeSession=null,chromeAbort=null;
+let batchRows=[],batchAbort=null,batchSessions=new Map();
 const pair=()=>({source:$("direction").value,target:$("direction").value==="ko"?"zh-Hans":"ko"});
 const options=()=>({sourceLanguage:pair().source,targetLanguage:pair().target});
 const availableAPI=()=>globalThis.Translator;
 function render(){
+ const selected=modes.filter(m=>$("batch-"+m).checked);
+ $("batch-run").disabled=!!busy||loader.status==="loading"||!selected.length||selected.some(m=>m!=="chrome"&&loader.status!=="ready")||(selected.includes("chrome")&&(!availableAPI()||!$("batch-consent").checked));
+ $("batch-stop").disabled=busy!=="batch";$("batch-export").disabled=!!busy||!batchRows.length;
+ for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).disabled=!!busy;
  const ready=loader.status==="ready",loading=loader.status==="loading",valid=$("input").value.trim()&&countCharacters($("input").value)<=200;
  $("consent").disabled=loading||ready||!!busy;$("load").disabled=!$("consent").checked||loading||ready||!!busy;$("cancel").disabled=!loading&&!ready&&!busy;
  for(const id of ["direction","sample","input","regression","chrome-check","chrome-consent"])$(id).disabled=!!busy;
@@ -16,7 +23,7 @@ function render(){
 }
 function clearResults(){generation++;for(const m of modes){outputs[m]="";$(m+"-output").textContent="실행 결과가 여기에 표시됩니다.";$(m+"-status").textContent="";}}
 function resetChrome(){chromeSession?.destroy?.();chromeSession=null;availability=null;$("chrome-consent").checked=false;$("chrome-availability").textContent="지원 확인을 눌러 주세요.";}
-function stop(){generation++;chromeAbort?.abort();chromeAbort=null;chromeSession?.destroy?.();chromeSession=null;busy=null;loader.cancel();render();}
+function stop(){if(busy==="batch"){$("batch-status").textContent="중단됨 · "+batchRows.length+"개 결과 유지";}batchAbort?.abort();batchAbort=null;for(const s of batchSessions.values())s.destroy?.();batchSessions.clear();generation++;chromeAbort?.abort();chromeAbort=null;chromeSession?.destroy?.();chromeSession=null;busy=null;loader.cancel();render();}
 const loader=createModelLoader({onState:s=>{
  $("model-status").textContent=({idle:"모델 미실행",loading:"모델 준비 중",ready:"M2M100 모델 준비 완료",error:s.message||"모델 준비 실패"})[s.status];
  $("progress").hidden=s.status!=="loading";
@@ -60,4 +67,38 @@ for(const mode of modes){
  });
  $(mode+"-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(outputs[mode]);$(mode+"-status").textContent="결과 복사 완료";}catch{$(mode+"-status").textContent="복사 실패 — 직접 선택해 복사하세요.";}} );
 }
+function appendRow(row){
+ const card=document.createElement("article");card.className="lab-result";
+ for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.ms===null?"시간 미측정":"번역 "+(row.ms/1000).toFixed(2)+"초",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
+ if(row.status==="ok"){const label=document.createElement("label");label.textContent="수동 종합 평가 ";const select=document.createElement("select");select.className="field";for(const [v,t] of [["unreviewed","미평가"],["pass","통과"],["minor","개선 필요"],["fail","불합격"]]){const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);}select.addEventListener("change",()=>{row.review=select.value;summary();});label.append(select);card.append(label);}
+ $("batch-results").append(card);
+}
+function summary(){
+ $("batch-summary").textContent=modes.map(m=>{const r=batchRows.filter(x=>x.mode===m),ok=r.filter(x=>x.status==="ok");const avg=ok.length?Math.round(ok.reduce((a,x)=>a+x.ms,0)/ok.length):null;return m+": 성공 "+ok.length+"/"+r.length+", 평균 "+(avg===null?"—":avg+"ms")+", 수동 통과 "+r.filter(x=>x.review==="pass").length+", 미평가 "+ok.filter(x=>x.review==="unreviewed").length;}).join(" | ");
+}
+for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).addEventListener("change",render);
+$("batch-stop").addEventListener("click",stop);
+$("batch-run").addEventListener("click",async()=>{
+ if($("batch-run").disabled)return;
+ const selected=modes.filter(m=>$("batch-"+m).checked),cases=$("batch-size").value==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):CASES;
+ const id=++generation;busy="batch";batchRows=[];batchAbort=new AbortController();const signal=batchAbort.signal;
+ $("batch-results").replaceChildren();$("batch-progress").max=cases.length*selected.length;$("batch-progress").value=0;$("batch-status").textContent="평가 준비 중";render();summary();
+ const unsupported=new Set();
+ try{await runBenchmark({cases,modes:selected,isCurrent:()=>id===generation,onRow:(row,n)=>{batchRows.push(row);appendRow(row);$("batch-progress").value=n;$("batch-status").textContent=n+" / "+$("batch-progress").max+" 실행 완료";summary();},translate:async(c,m)=>{
+ let session,start;
+ if(m==="chrome"){
+ const key=c.source+"-"+c.target,opts={sourceLanguage:c.source,targetLanguage:c.target};
+ if(unsupported.has(key))throw new DOMException("언어 조합 미지원","NotSupportedError");
+ session=batchSessions.get(key);
+ if(!session){const api=availableAPI();const state=await api.availability(opts);if(signal.aborted)throw new Error("중단");if(state==="unavailable"){unsupported.add(key);throw new DOMException("언어 조합 미지원","NotSupportedError");}
+ session=await api.create({...opts,signal,monitor(monitor){monitor.addEventListener("downloadprogress",e=>{if(id===generation)$("batch-status").textContent="Chrome 모델 준비 "+Math.round(e.loaded*100)+"%";});}});
+ if(signal.aborted){session.destroy?.();throw new Error("중단");}batchSessions.set(key,session);}
+ start=performance.now();return {text:await session.translate(c.text,{signal}),ms:performance.now()-start};
+ }
+ start=performance.now();const request={text:c.text,source:c.source,target:c.target};
+ const text=m==="split"?(await translateSegments({...request,translate:r=>loader.translate(r),isCurrent:()=>id===generation})).text:await loader.translate(request);return {text,ms:performance.now()-start};
+ }});if(id===generation)$("batch-status").textContent="일괄 실행 완료 · "+batchRows.length+"개 기록";
+ }finally{if(id===generation){for(const s of batchSessions.values())s.destroy?.();batchSessions.clear();batchAbort=null;busy=null;render();}}
+});
+$("batch-export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({dataset:"ruwo-initial-60-v1",createdAt:new Date().toISOString(),rows:batchRows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ruwo-benchmark.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 window.addEventListener("pagehide",stop);$("input").lang="ko";render();
