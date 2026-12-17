@@ -1,12 +1,15 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
-export const QUALITY_VERSION="ruwo-quality-1";
+export const QUALITY_VERSION="ruwo-quality-2";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
- ["freight-ko", "ko", /운임.*관세|관세.*운임/s, /票价/g, "运费"],
+ ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
  ["attachment-ko", "ko", /첨부\s*파일.*다시\s*보내/s, /把它寄回去/g, "重新发送"],
- ["delivery-zh", "zh-Hans", /交货安排/, /배송 준비/g, "납품 일정"],
- ["packing-zh", "zh-Hans", /装箱单/, /포장 목록/g, "포장명세서"],
- ["invoice-zh", "zh-Hans", /商业发票/, /상업 인보이스/g, "상업송장"],
+ ["delivery-zh", "zh-Hans", /交货安排/, /배송 준비가/g, "납품 일정이"],
+ ["delivery-zh-object", "zh-Hans", /交货安排/, /배송 준비를/g, "납품 일정을"],
+ ["packing-zh", "zh-Hans", /装箱单/, /포장 목록을/g, "포장명세서를"],
+ ["packing-zh-subject", "zh-Hans", /装箱单/, /포장 목록이/g, "포장명세서가"],
+ ["invoice-zh", "zh-Hans", /商业发票/, /상업 인보이스와/g, "상업송장과"],
+ ["invoice-zh-object", "zh-Hans", /商业发票/, /상업 인보이스를/g, "상업송장을"],
  ["timely-zh", "zh-Hans", /及时告诉/, /시간에 알려/g, "제때 알려"],
  ["attachment-zh", "zh-Hans", /附件.*重新发送/s, /다시 보내는 데 문제가 있습니까/g, "다시 보내 주실 수 있습니까"]
 ];
@@ -17,6 +20,9 @@ export function improveTranslation({text,source,raw}){
  let output=raw;const changes=[],warnings=[];
  for(const [id,lang,context,pattern,replacement] of rules){
   if(source!==lang||!context.test(text))continue;
+  // Mixed contexts can make a global replacement unsafe.
+  if(id==="freight-ko"&&/기차|버스|승차권|항공권|여객|택시/.test(text))continue;
+  if((output.match(pattern)||[]).length!==1)continue;
   const next=output.replace(pattern,replacement);
   if(next!==output&&sameNumbers(output,next)){output=next;changes.push(id);}
  }
@@ -31,7 +37,7 @@ export function improveTranslation({text,source,raw}){
  }
  if(!sameNumbers(text,output))warnings.push("숫자 또는 표기 차이 확인");
  if(source==="ko"){
-  if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|一会|片刻/.test(output))warnings.push("정도·수량 표현 확인");
+  if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|一会|片刻|稍等/.test(output))warnings.push("정도·수량 표현 확인");
   if(/계약금/.test(text)&&/首付/.test(output))warnings.push("계약금 용어 확인");
   if(/선적/.test(text)&&/发货/.test(output))warnings.push("선적과 발송 구분 확인");
   if(/회신/.test(text)&&!/回复|答复|回信/.test(output))warnings.push("회신 요청 보존 확인");

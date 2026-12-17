@@ -19,3 +19,6 @@ lab/index.html: 메인 메뉴 미연결, 검색 비노출 요청(noindex, 접근
 
 ## 2026-12-18 실제 평가 후 수정
 사용자 제공 10입력/30건 중 A/B 10건씩 출력, C 중→한 5건 출력, 한→중 5건 user gesture 오류. C 양방향 각각 직접 클릭으로 세션 생성, 일괄 실행에서 준비된 세션만 재사용. 기본 60개/C만 선택. 메인 홈페이지에 동일 native adapter 기반 검증용 베타 연결(명시적 다운로드 동의, 200자 임시 제한, 결과 복사, 변경 시 이전 응답 무효화). 브라우저 미지원은 안내, 유료 fallback 없음. 실제 수정 후 60건 결과 및 메인 UI 실사용 품질 미검증. 정식 출시 보류. 병음/핵심 표현 미구현.
+
+## Quality v2 offline replay
+Node 22.16.0, v1 8/8 tests; actual captured Chrome 60 rows replay revealed particle errors on 2 rows and 1 false warning. v2 fixes particles, short-wait warning and ambiguous repeated/mixed contexts; 12/12 unit tests pass locally. Offline replay 60/60, 8 modified, 52 unchanged, 3 flagged. Not fresh inference or independent linguistic accuracy score. Main and lab already share quality module. Further semantic errors remain; browser integration and independent evaluation pending.

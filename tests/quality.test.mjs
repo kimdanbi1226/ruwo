@@ -8,3 +8,7 @@ test("no invented missing information",()=>{const r=q("매운 음식은 잘 못 
 test("clock notation numeric warning suppressed",()=>assert.deepEqual(q("회의 시간이 10시에서 11시로 변경","会议时间从10:00改为11:00").warnings,[]));
 test("numeric loss flagged",()=>assert.ok(q("120개 중 20개","120件").warnings.length));
 test("contract ambiguity warns rather than replaces",()=>{const r=q("계약금은 환불되지 않습니다","首付不可退还");assert.equal(r.text,r.raw);assert.ok(r.warnings.length);});
+test("Korean particle agreement",()=>{assert.equal(q("如交货安排有变动","배송 준비가 변경되면","zh-Hans").text,"납품 일정이 변경되면");assert.equal(q("请发送商业发票和装箱单","상업 인보이스와 포장 목록을 보내 주세요","zh-Hans").text,"상업송장과 포장명세서를 보내 주세요");});
+test("short wait is not a quantity loss",()=>assert.deepEqual(q("조금만 기다려 주세요","请稍等一下。").warnings,[]));
+test("mixed passenger and freight context preserved",()=>assert.equal(q("기차 운임과 관세를 각각 알려 주세요","请分别告知票价和关税").text,"请分别告知票价和关税"));
+test("multiple identical ambiguous occurrences preserved",()=>assert.equal(q("포장명세서와 다른 포장 서류를 보내 주세요","请发送包装声明和包装声明").text,"请发送包装声明和包装声明"));
