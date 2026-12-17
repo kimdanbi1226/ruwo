@@ -7,4 +7,4 @@ test("question omission yields candidate but never silently replaces",async()=>{
 test("candidate failure retains result",async()=>{let n=0;const r=await run("你好吗？你会说中文吗？",async()=>{if(n++)throw Error("failed");return "잘 지내세요?";});assert.equal(r.retry.decision,"retry-failed");assert.equal(r.text,"잘 지내세요?");});
 test("abort propagates",async()=>{const c=new AbortController();await assert.rejects(run("你好。",async()=>{c.abort();return "안녕";},{signal:c.signal}),{name:"AbortError"});});
 test("quoted text not retried",async()=>{const r=await run("「你好吗？」你会说中文吗？",async()=>"안녕하세요");assert.equal(r.retry,null);});
-test("single sentence warning does not split clauses",async()=>{const r=await run("走到车站需要多久？",async()=>"역까지 얼마나 걸립니까?");assert.equal(r.retry,null);assert.ok(r.warnings.length);});
+test("single sentence warning does not split clauses",async()=>{const r=await run("步行到车站需要多久？",async()=>"역까지 얼마나 걸립니까?");assert.equal(r.retry,null);assert.ok(r.warnings.length);});

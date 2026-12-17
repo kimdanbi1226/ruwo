@@ -1,6 +1,7 @@
 import {improveTranslation} from "./quality.mjs";
 import {splitSentences} from "./sentence-translation.mjs";
-export const PIPELINE_VERSION="ruwo-pipeline-1";
+import {sourceVariant} from "./source-normalization.mjs";
+export const PIPELINE_VERSION="ruwo-pipeline-2";
 const questions=t=>(t.match(/[?？]/g)||[]).length;
 const digits=t=>(t.normalize("NFKC").match(/\d+(?:\.\d+)?/g)||[]).sort().join("|");
 const quoted=t=>/["“”‘’「」『』]/u.test(t);
@@ -13,6 +14,17 @@ export async function translateWithQuality({text,source,target,signal,translate,
  const warnings=[...base.warnings,...(missingQuestions?["질문 문장 누락 또는 문장부호 확인"]:[])];
  const original={...base,warnings,pipelineVersion:PIPELINE_VERSION,retry:null};
  if(!warnings.length||quoted(text))return original;
+ const variant=sourceVariant({text,source,warnings});
+ if(variant){
+  const start=performance.now();
+  try{
+   onRetry();check();const altRaw=await translate({...request,text:variant.text});check();
+   const alt=improveTranslation({text,source,raw:altRaw});
+   const candidateWarnings=[...alt.warnings,...(questions(text)>questions(alt.text)?["질문 문장 누락 또는 문장부호 확인"]:[])];
+   const eligible=alt.text!==base.text&&candidateWarnings.length<warnings.length&&candidateWarnings.every(w=>warnings.includes(w))&&digits(text)===digits(alt.text);
+   return {...original,retry:{strategy:"source-variant",variant:variant.id,candidate:alt.text,eligible,warnings:candidateWarnings,ms:performance.now()-start,decision:"retain-original"}};
+  }catch(e){check();return {...original,retry:{strategy:"source-variant",decision:"retry-failed",error:String(e.message||e),ms:performance.now()-start}};}
+ }
  const parts=splitSentences(text,source);
  // Do not split connected clauses, invent missing content, or make unbounded model calls.
  if(parts.length<2||parts.length>4||parts.map(x=>x.replace(/\s/g,"")).join("")!==text.replace(/\s/g,""))return original;
