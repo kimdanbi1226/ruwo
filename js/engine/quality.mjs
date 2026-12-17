@@ -40,7 +40,7 @@ export function improveTranslation({text,source,raw}){
   }
  }
  const semantic=semanticQuality({text,source,output});
- if(sameNumbers(output,semantic.text)){output=semantic.text;changes.push(...semantic.changes);warnings.push(...semantic.warnings);}
+ if(sameNumbers(output,semantic.text)){output=semantic.text;changes.push(...semantic.changes);warnings.push(...semantic.warnings.filter(w=>w!=="부정·대조 관계 확인"));}
  if(!sameNumbers(text,output))warnings.push("숫자 또는 표기 차이 확인");
  if(source==="ko"){
   if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|少许|一会|片刻|稍等/.test(output))warnings.push("정도·수량 표현 확인");

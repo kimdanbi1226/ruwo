@@ -12,3 +12,4 @@ test("exclusive condition loss",()=>assert.ok(run("只有付款后才发货。",
 test("explicit actor reversal",()=>assert.ok(run("저희가 검토합니다.","您可以查看。").warnings.includes("행위 주체 확인")));
 test("implicit actor not guessed",()=>assert.equal(run("검토할 수 있습니다.","您可以查看。").warnings.length,0));
 test("quoted correction blocked",()=>assert.equal(run("‘취소된 것이 아니라 다음 주로 연기’라고 말했어요.","没有取消，但下周被推迟了。").changes.length,0));
+test("lexical negatives are not sentence negation",()=>{for(const [text,output,source] of [["很抱歉给您带来不便。","불편을 드려 죄송합니다.","zh-Hans"],["不良品已确认。","불량품으로 확인됐습니다.","zh-Hans"],["잘못 입력했습니다.","输入错误了。","ko"],["不着急。","급한 건 아닙니다.","zh-Hans"],["不要加冰。","얼음을 넣지 마세요.","zh-Hans"]])assert.ok(!run(text,output,source).warnings.includes("부정 또는 제한 조건 보존 확인"));});

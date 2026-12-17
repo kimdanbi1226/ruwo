@@ -1,6 +1,6 @@
 // Conservative relation checks: cues are evidence, not proof of semantic correctness.
 const simple=t=>!/[。！？!?\n“”‘’「」『』"]|\.(?!\d)/u.test(t.trim().replace(/[。！？.!?]+$/u,""));
-const neg={ko:/않|아니|없|못|불가|금지|미만|제외|안\s/,zh:/不|没|未|无|勿|禁止|低于|不足|除外/};
+const neg={ko:/않|아니|아닙|없|(?<!잘)못\s|불가|금지|미만|제외|안\s|지\s*말|지\s*마/,zh:/不(?!便|良|错)|没|未|无|勿|禁止|低于|不足|除外/};
 export function relationQuality({text,source,output}){
  const changes=[],warnings=[];
  const ko=source==="ko";
