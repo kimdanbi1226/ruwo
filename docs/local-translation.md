@@ -28,3 +28,6 @@ Added 11 source-gated phrase rules, deadline/dispatch/walking warnings, and cons
 
 ## Shared pipeline experiment
 Main, manual Chrome lab and batch now use translateWithQuality. On warning/question punctuation deficit, 2–4 complete sentences may be retried, with cancellation and source coverage check. Candidate is recorded for review, never auto-replaces displayed output. Single clauses/quotes skipped. Six mock tests authored; fresh browser inference and linguistic review pending. No paid API.
+
+## Independent evaluation and homepage diagnostics
+30 new directional inputs across five categories (15 pairs), zero exact source overlap with original 60, not used to tune existing rules. Lab defaults to new 30 and exports actual selected dataset identifier. Homepage ?qa=1 enables opt-in URL diagnostic panel; only this page's in-memory results are kept, max 100, local export/clear, no server or persistent storage. Actual inference and UI interaction remain unverified; no automatic candidate selection without evidence. Two dataset tests authored.

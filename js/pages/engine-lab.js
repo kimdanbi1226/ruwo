@@ -2,6 +2,7 @@ import {createModelLoader} from "../engine/model-loader.mjs";
 import {countCharacters} from "./translation-state.mjs";
 import {translateSegments} from "../engine/sentence-translation.mjs";
 import {CASES} from "../../data/benchmark-cases.mjs";
+import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs";
 import {runBenchmark} from "../engine/benchmark.mjs";
 import {createNativeTranslator} from "../engine/native-translator.mjs";
 import {translateWithQuality} from "../engine/translation-pipeline.mjs";
@@ -9,6 +10,7 @@ const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
 const outputs={whole:"",split:"",chrome:""};
 let busy=null,generation=0,availability=null,chromeSession=null,chromeAbort=null;
+let batchDataset="ruwo-holdout-30-v1";
 let batchRows=[],batchAbort=null,batchSessions=new Map();
 const pair=()=>({source:$("direction").value,target:$("direction").value==="ko"?"zh-Hans":"ko"});
 const options=()=>({sourceLanguage:pair().source,targetLanguage:pair().target});
@@ -87,7 +89,8 @@ for(const [button,source,target] of [["prepare-ko","ko","zh-Hans"],["prepare-zh"
 $("batch-stop").addEventListener("click",stop);
 $("batch-run").addEventListener("click",async()=>{
  if($("batch-run").disabled)return;
- const selected=modes.filter(m=>$("batch-"+m).checked),cases=$("batch-size").value==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):CASES;
+ const selected=modes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:CASES;
+ batchDataset=({10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1"})[scope];
  const id=++generation;busy="batch";batchRows=[];batchAbort=new AbortController();const signal=batchAbort.signal;
  $("batch-results").replaceChildren();$("batch-progress").max=cases.length*selected.length;$("batch-progress").value=0;$("batch-status").textContent="평가 준비 중";render();summary();
  const unsupported=new Set();
@@ -101,5 +104,5 @@ $("batch-run").addEventListener("click",async()=>{
  }});if(id===generation)$("batch-status").textContent="일괄 실행 완료 · "+batchRows.length+"개 기록";
  }finally{if(id===generation){for(const s of batchSessions.values())s.destroy?.();batchSessions.clear();batchAbort=null;busy=null;render();}}
 });
-$("batch-export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({dataset:"ruwo-initial-60-v1",createdAt:new Date().toISOString(),rows:batchRows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ruwo-benchmark.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$("batch-export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({dataset:batchDataset,createdAt:new Date().toISOString(),rows:batchRows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ruwo-benchmark.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 window.addEventListener("pagehide",stop);$("input").lang="ko";render();
