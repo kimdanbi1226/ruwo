@@ -25,3 +25,6 @@ Node 22.16.0, v1 8/8 tests; actual captured Chrome 60 rows replay revealed parti
 
 ## Quality v3
 Added 11 source-gated phrase rules, deadline/dispatch/walking warnings, and conservative multi-sentence/quotation guards. Node 22.16.0: 13 new tests passed; offline replay of 60 captured outputs: v2 8 changed, v3 17 changed, 9 incremental, 6 warning rows. Changes are not a certified quality pass rate. No fresh inference or live main-page test. Existing 60 examples influenced rule selection; independent evaluation remains required.
+
+## Shared pipeline experiment
+Main, manual Chrome lab and batch now use translateWithQuality. On warning/question punctuation deficit, 2–4 complete sentences may be retried, with cancellation and source coverage check. Candidate is recorded for review, never auto-replaces displayed output. Single clauses/quotes skipped. Six mock tests authored; fresh browser inference and linguistic review pending. No paid API.

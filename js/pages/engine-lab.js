@@ -4,7 +4,7 @@ import {translateSegments} from "../engine/sentence-translation.mjs";
 import {CASES} from "../../data/benchmark-cases.mjs";
 import {runBenchmark} from "../engine/benchmark.mjs";
 import {createNativeTranslator} from "../engine/native-translator.mjs";
-import {improveTranslation,QUALITY_VERSION} from "../engine/quality.mjs";
+import {translateWithQuality} from "../engine/translation-pipeline.mjs";
 const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
 const outputs={whole:"",split:"",chrome:""};
@@ -60,12 +60,11 @@ for(const mode of modes){
  const session=await api.create({...options(),signal:chromeAbort.signal,monitor(m){m.addEventListener("downloadprogress",e=>{if(id===generation)status.textContent="Chrome 모델 준비 · "+Math.round(e.loaded*100)+"%";});}});
  if(id!==generation){session.destroy?.();return;}chromeSession=session;
  }
- start=performance.now();status.textContent="번역 처리 중…";result=await chromeSession.translate(request.text,{signal:chromeAbort.signal});
+ start=performance.now();status.textContent="번역 처리 중…";const q=await translateWithQuality({...request,signal:chromeAbort.signal,translate:r=>chromeSession.translate(r.text,{signal:r.signal})});result=q.text;
  }else if(mode==="split"){
  const r=await translateSegments({...request,translate:req=>loader.translate(req),isCurrent:()=>id===generation});result=r.text;count=r.count;
  }else result=await loader.translate(request);
  if(id!==generation)return;if(typeof result!=="string"||!result.trim())throw new Error("빈 번역 결과");
- if(mode==="chrome"){const q=improveTranslation({...request,raw:result});result=q.text;}
  outputs[mode]=result;$(mode+"-output").lang=request.target;$(mode+"-output").textContent=result;status.textContent="번역 완료 · "+((performance.now()-start)/1000).toFixed(2)+"초"+(count===null?"":" · "+count+"개 문장");
  }catch(e){if(id===generation)status.textContent=e.message||"실행 실패";}
  finally{if(id===generation){busy=null;chromeAbort=null;render();}}
@@ -74,7 +73,7 @@ for(const mode of modes){
 }
 function appendRow(row){
  const card=document.createElement("article");card.className="lab-result";
- for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.raw!==undefined?"보정 전: "+row.raw:"",row.changes?.length?"보정 규칙: "+row.changes.join(", "):"",row.warnings?.length?"검토 필요: "+row.warnings.join(", "):"",row.ms===null?"시간 미측정":"번역 "+(row.ms/1000).toFixed(2)+"초",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
+ for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.raw!==undefined?"보정 전: "+row.raw:"",row.changes?.length?"보정 규칙: "+row.changes.join(", "):"",row.warnings?.length?"검토 필요: "+row.warnings.join(", "):"",row.retry?.candidate?"추가 번역 후보 (자동 채택 안 함): "+row.retry.candidate:"",row.ms===null?"시간 미측정":"번역 "+(row.ms/1000).toFixed(2)+"초",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
  if(row.status==="ok"){const label=document.createElement("label");label.textContent="수동 종합 평가 ";const select=document.createElement("select");select.className="field";for(const [v,t] of [["unreviewed","미평가"],["pass","통과"],["minor","개선 필요"],["fail","불합격"]]){const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);}select.addEventListener("change",()=>{row.review=select.value;summary();});label.append(select);card.append(label);}
  $("batch-results").append(card);
 }
@@ -95,7 +94,7 @@ $("batch-run").addEventListener("click",async()=>{
  try{await runBenchmark({cases,modes:selected,isCurrent:()=>id===generation,onRow:(row,n)=>{batchRows.push(row);appendRow(row);$("batch-progress").value=n;$("batch-status").textContent=n+" / "+$("batch-progress").max+" 실행 완료";summary();},translate:async(c,m)=>{
  let session,start;
  if(m==="chrome"){
- start=performance.now();const text=await batchNative.translate({text:c.text,source:c.source,target:c.target,signal});const quality=improveTranslation({text:c.text,source:c.source,raw:text});return {text:quality.text,raw:quality.raw,changes:quality.changes,warnings:quality.warnings,version:QUALITY_VERSION,ms:performance.now()-start};
+ start=performance.now();const quality=await translateWithQuality({text:c.text,source:c.source,target:c.target,signal,translate:r=>batchNative.translate(r)});return {...quality,ms:performance.now()-start};
  }
  start=performance.now();const request={text:c.text,source:c.source,target:c.target};
  const text=m==="split"?(await translateSegments({...request,translate:r=>loader.translate(r),isCurrent:()=>id===generation})).text:await loader.translate(request);return {text,ms:performance.now()-start};

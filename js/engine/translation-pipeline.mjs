@@ -1,0 +1,29 @@
+import {improveTranslation} from "./quality.mjs";
+import {splitSentences} from "./sentence-translation.mjs";
+export const PIPELINE_VERSION="ruwo-pipeline-1";
+const questions=t=>(t.match(/[?？]/g)||[]).length;
+const digits=t=>(t.normalize("NFKC").match(/\d+(?:\.\d+)?/g)||[]).sort().join("|");
+const quoted=t=>/["“”‘’「」『』]/u.test(t);
+export async function translateWithQuality({text,source,target,signal,translate,onRetry=()=>{}}){
+ const check=()=>{if(signal?.aborted)throw new DOMException("취소됨","AbortError");};
+ const request={text,source,target,signal};
+ check();const raw=await translate(request);check();
+ const base=improveTranslation({text,source,raw});
+ const missingQuestions=questions(text)>questions(base.text);
+ const warnings=[...base.warnings,...(missingQuestions?["질문 문장 누락 또는 문장부호 확인"]:[])];
+ const original={...base,warnings,pipelineVersion:PIPELINE_VERSION,retry:null};
+ if(!warnings.length||quoted(text))return original;
+ const parts=splitSentences(text,source);
+ // Do not split connected clauses, invent missing content, or make unbounded model calls.
+ if(parts.length<2||parts.length>4||parts.map(x=>x.replace(/\s/g,"")).join("")!==text.replace(/\s/g,""))return original;
+ const start=performance.now();
+ try{
+ onRetry();const outputs=[];
+ for(const part of parts){check();const r=await translate({...request,text:part});check();const q=improveTranslation({text:part,source,raw:r});outputs.push(q);}
+ const candidate=outputs.map(x=>x.text.trim()).join(target==="ko"?" ":"");
+ const candidateWarnings=outputs.flatMap(x=>x.warnings);
+ const evidence=questions(candidate)>=questions(text)&&questions(candidate)>questions(base.text)&&digits(text)===digits(candidate)&&!candidateWarnings.length;
+ // Candidate is a suggestion only: punctuation/number checks cannot establish semantic equivalence.
+ return {...original,retry:{candidate,eligible:evidence,warnings:[...new Set(candidateWarnings)],segments:parts.length,ms:performance.now()-start,decision:"retain-original"}};
+ }catch(e){check();return {...original,retry:{decision:"retry-failed",error:String(e.message||e),ms:performance.now()-start}};}
+}
