@@ -1,6 +1,7 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
 import {applyContextRules,contextWarnings} from "./context-quality.mjs";
-export const QUALITY_VERSION="ruwo-quality-3";
+import {semanticQuality} from "./semantic-quality.mjs";
+export const QUALITY_VERSION="ruwo-quality-4";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -37,9 +38,11 @@ export function improveTranslation({text,source,raw}){
    if(next!==output){output=next;changes.push("clock-change");}
   }
  }
+ const semantic=semanticQuality({text,source,output});
+ if(sameNumbers(output,semantic.text)){output=semantic.text;changes.push(...semantic.changes);warnings.push(...semantic.warnings);}
  if(!sameNumbers(text,output))warnings.push("숫자 또는 표기 차이 확인");
  if(source==="ko"){
-  if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|一会|片刻|稍等/.test(output))warnings.push("정도·수량 표현 확인");
+  if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|少许|一会|片刻|稍等/.test(output))warnings.push("정도·수량 표현 확인");
   if(/계약금/.test(text)&&/首付/.test(output))warnings.push("계약금 용어 확인");
   if(/선적/.test(text)&&/发货/.test(output))warnings.push("선적과 발송 구분 확인");
   if(/회신/.test(text)&&!/回复|答复|回信/.test(output))warnings.push("회신 요청 보존 확인");

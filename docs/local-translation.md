@@ -31,3 +31,6 @@ Main, manual Chrome lab and batch now use translateWithQuality. On warning/quest
 
 ## Independent evaluation and homepage diagnostics
 30 new directional inputs across five categories (15 pairs), zero exact source overlap with original 60, not used to tune existing rules. Lab defaults to new 30 and exports actual selected dataset identifier. Homepage ?qa=1 enables opt-in URL diagnostic panel; only this page's in-memory results are kept, max 100, local export/clear, no server or persistent storage. Actual inference and UI interaction remain unverified; no automatic candidate selection without evidence. Two dataset tests authored.
+
+## Quality v4
+Source-grounded concept rules and ordered gross/net kg association checks; narrow polite resend rule; ambiguous deposit unchanged. Node 22.16.0: 41/41 quality/context/pipeline/semantic tests passed. Offline replay: initial 60, 18 changed and 6 warning rows; former holdout 30, 5 changed and 3 warning rows. Former holdout now development data; no new inference or live v4 homepage verification. Not general semantic understanding or an accuracy score.
