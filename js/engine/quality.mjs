@@ -1,5 +1,6 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
-export const QUALITY_VERSION="ruwo-quality-2";
+import {applyContextRules,contextWarnings} from "./context-quality.mjs";
+export const QUALITY_VERSION="ruwo-quality-3";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -20,6 +21,7 @@ export function improveTranslation({text,source,raw}){
  let output=raw;const changes=[],warnings=[];
  for(const [id,lang,context,pattern,replacement] of rules){
   if(source!==lang||!context.test(text))continue;
+  if(/[。！？!?\n“”‘’「」『』"]|\.(?!\d)/u.test(text.trim().replace(/[。！？.!?]+$/u,"")))continue;
   // Mixed contexts can make a global replacement unsafe.
   if(id==="freight-ko"&&/기차|버스|승차권|항공권|여객|택시/.test(text))continue;
   if((output.match(pattern)||[]).length!==1)continue;
@@ -27,7 +29,7 @@ export function improveTranslation({text,source,raw}){
   if(next!==output&&sameNumbers(output,next)){output=next;changes.push(id);}
  }
  // Only replace score units when the source explicitly describes a clock-time change.
- if(source==="zh-Hans"&&/时间/.test(text)){
+ if(source==="zh-Hans"&&/时间/.test(text)&&! /比分|得分|评分|成绩/.test(text)){
   const match=text.match(/(?:由|从)\s*(\d{1,2})\s*点\s*(?:改为|变为|到)\s*(\d{1,2})\s*点/);
   if(match&&Number(match[1])<24&&Number(match[2])<24){
    const [a,b]=match.slice(1);const re=new RegExp(a+"점에서\\s*"+b+"점으로");
@@ -44,5 +46,8 @@ export function improveTranslation({text,source,raw}){
  }else if(source==="zh-Hans"){
   if(/定金/.test(text)&&/보증금/.test(output))warnings.push("계약금 용어 확인");
  }
- return {text:output,raw,changes,warnings,version:QUALITY_VERSION};
+ const contextual=applyContextRules({text,source,output});
+ if(sameNumbers(output,contextual.text)){output=contextual.text;changes.push(...contextual.changes);}
+ warnings.push(...contextWarnings({text,source,output}));
+ return {text:output,raw,changes,warnings:[...new Set(warnings)],version:QUALITY_VERSION};
 }

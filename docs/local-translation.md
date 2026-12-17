@@ -22,3 +22,6 @@ lab/index.html: 메인 메뉴 미연결, 검색 비노출 요청(noindex, 접근
 
 ## Quality v2 offline replay
 Node 22.16.0, v1 8/8 tests; actual captured Chrome 60 rows replay revealed particle errors on 2 rows and 1 false warning. v2 fixes particles, short-wait warning and ambiguous repeated/mixed contexts; 12/12 unit tests pass locally. Offline replay 60/60, 8 modified, 52 unchanged, 3 flagged. Not fresh inference or independent linguistic accuracy score. Main and lab already share quality module. Further semantic errors remain; browser integration and independent evaluation pending.
+
+## Quality v3
+Added 11 source-gated phrase rules, deadline/dispatch/walking warnings, and conservative multi-sentence/quotation guards. Node 22.16.0: 13 new tests passed; offline replay of 60 captured outputs: v2 8 changed, v3 17 changed, 9 incremental, 6 warning rows. Changes are not a certified quality pass rate. No fresh inference or live main-page test. Existing 60 examples influenced rule selection; independent evaluation remains required.
