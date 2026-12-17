@@ -5,7 +5,7 @@ Korean–Chinese AI translation platform. Be yourself in any language.
 어떤 언어로도 나답게.
 
 ## 개발 상태
-S11 검증용 베타: Chrome 내장 번역을 메인에 연결하고 검증실 양방향 초기화 수정. 전체 품질 및 실제 브라우저 검증 대기. 유료 API 없음.
+S11 품질 개선 1차: 원문 문맥 조건 기반 제한적 후처리 및 검토 경고를 메인과 검증실에 공통 적용. 실제 60건 후처리 재평가 및 독립 검증 대기. 유료 API 없음.
 
 ## 기술 및 구조
 HTML, CSS, Vanilla JavaScript 기반 MPA. 빌드 도구 없음. 실험용 엔진 모듈만 버전 고정 외부 라이브러리를 지연 로딩하며 공개 UI에는 미연결.
