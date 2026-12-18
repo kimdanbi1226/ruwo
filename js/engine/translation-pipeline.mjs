@@ -1,7 +1,7 @@
-import {improveTranslation} from "./quality.mjs?v=11";
-import {splitSentences} from "./sentence-translation.mjs?v=11";
-import {sourceVariant} from "./source-normalization.mjs?v=11";
-import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs?v=11";
+import {improveTranslation} from "./quality.mjs?v=12";
+import {splitSentences} from "./sentence-translation.mjs?v=12";
+import {sourceVariant} from "./source-normalization.mjs?v=12";
+import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs?v=12";
 export const PIPELINE_VERSION="ruwo-pipeline-4";
 const questions=t=>(t.match(/[?？]/g)||[]).length;
 const quoted=t=>/["“”‘’「」『』]/u.test(t);

@@ -44,6 +44,7 @@ const more=[
  {id:"contract-consultation",lang:"ko",gate:/별도\s*협의\s*없이는?[^。！？!?]{0,25}계약/u,exclude:/법률\s*상담|상담\s*비용/u,pattern:/未经单独咨询/u,replace:"未经另行协商"},
  {id:"business-quotation",lang:"ko",gate:/견적(?:서|을|은|이)?[^。！？!?]{0,25}(?:확인|회신|제출|요청)/u,exclude:/예상|추정|추산/u,pattern:/估计(?=后|，|。)/u,replace:"报价"},
  {id:"explicit-company-consideration",lang:"ko",gate:/귀사에서\s*(?:수량|일정|조건)\s*조정(?:을|은)?\s*검토할\s*수\s*있나요/u,exclude:/아니|않|없|못/u,pattern:/您可以查看贵公司的(数量|日程|条件)调整吗/u,replace:(_m,s)=>"贵公司可以考虑调整"+s+"吗"},
+ {id:"dispatch-stage-not-delivery",lang:"zh-Hans",gate:/发货前/u,exclude:/交货前|送达前|配送前|发货后|未发货/u,pattern:/배송(?:되기)? 전에/u,replace:m=>m.replace("배송","발송")},
  {id:"handover-not-dispatch",lang:"zh-Hans",gate:/交货前[^。！？!?]{0,30}(?:检查|检验)/u,exclude:/发货|配送|送达/u,pattern:/배송 전에/u,replace:"인도 전에"},
  {id:"explicit-plural-meal",lang:"ko",gate:/여러분은\s*먼저\s*(?:식사|밥을\s*먹)/u,exclude:/식사하지|먹지|금지/u,pattern:/你应该先吃饭/u,replace:"你们先吃饭吧"},
  {id:"explicit-addressee-meal",lang:"zh-Hans",gate:/你们先吃饭吧/u,exclude:/不要|别吃|一起/u,pattern:/먼저 먹자/u,replace:"다들 먼저 식사하세요"},
@@ -84,6 +85,7 @@ export function intentWarnings({text,source,output}){
  const out=[];
  if(source==="zh-Hans"){
   if(/(?:我|我们)还没到(?:[，,。]|$)/u.test(text)&&!/도착하지|도착 못|못 도착|아직 안 왔|아직 못 왔|아직 도착 전/u.test(output))out.push("도착 여부 보존 확인");
+  if(/发货前/u.test(text)&&!/발송\s*(?:전|되기 전)|출고\s*(?:전|되기 전)|보내기 전/u.test(output))out.push("발송 시점 보존 확인");
   if(/你们(?:先|可以|必须|应该)/u.test(text)&&/당신이|당신은|네가/u.test(output)&&!/여러분|다들|너희/u.test(output))out.push("상대방의 복수 주체 확인");
  }else if(source==="ko"){
   if(/잘\s*못\s*(?:먹|마시)/u.test(text)&&/不能(?:吃|喝)/u.test(output)&&!/不太能|不怎么能|不善于|吃不了太多|喝不了太多/u.test(output))out.push("능력·정도 차이 확인");

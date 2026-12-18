@@ -43,3 +43,8 @@ test("contract consultation and delivery inspection distinguished",()=>{
  assert.equal(q("별도 협의 없이는 계약이 자동 연장되지 않습니다.","未经单独咨询，合同不会自动延长。").text,"未经另行协商，合同不会自动延长。");
  assert.equal(q("交货前必须检查商品外观。","제품의 외관은 배송 전에 확인해야 합니다.","zh-Hans").text,"제품의 외관은 인도 전에 확인해야 합니다.");
 });
+test("explicit dispatch stage preserved without rewriting delivery stage",()=>{
+ const r=q("我填错了收货地址，可以在商品发货前修改吗？","배송 주소를 잘못 입력했는데 상품이 배송되기 전에 수정할 수 있습니까?","zh-Hans");
+ assert.equal(r.text,"배송 주소를 잘못 입력했는데 상품이 발송되기 전에 수정할 수 있습니까?");assert.deepEqual(r.warnings,[]);
+ assert.equal(q("商品送达前请联系我。","상품이 배송되기 전에 연락해 주세요.","zh-Hans").text,"상품이 배송되기 전에 연락해 주세요.");
+});
