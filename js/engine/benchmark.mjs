@@ -1,6 +1,6 @@
-import {numericTokens} from "./numeric-quality.mjs?v=9";
+import {comparableNumericTokens} from "./currency-quality.mjs?v=10";
 export function numericFlags(source,output){
- const nums=numericTokens;
+ const nums=comparableNumericTokens;
  const a=nums(source),b=nums(output),remaining=[...b],missing=[];
  for(const n of a){const i=remaining.indexOf(n);if(i<0)missing.push(n);else remaining.splice(i,1);}
  return {missing,extra:remaining}; // heuristic only; number words/formatting may differ

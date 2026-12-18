@@ -36,3 +36,10 @@ test("separate consultation remains consultation rather than consent",()=>{
 test("quoted material is not silently rewritten",()=>{
  const r=q("“잘 못 먹지만 조금은 괜찮아요.”","“我不能吃辛辣食物，但没关系。”");assert.equal(r.text,r.raw);
 });
+test("alternative model error retains limited tolerance",()=>assert.equal(q("기름진 음식은 잘 못 먹지만 조금은 괜찮아요.","我不能吃油腻的食物，但有点好。").text,"我不太能吃油腻的食物，但吃一点没关系。"));
+test("multi-sentence address antecedent and actor",()=>assert.equal(q("배송 주소를 잘못 입력했어요. 상품 발송 전에 수정할 수 있나요?","您输入了错误的送货地址。 我可以在发货前编辑产品吗？").text,"我输入了错误的送货地址。我可以在发货前修改地址吗？"));
+test("explicit company question preserves question, actor and action",()=>assert.equal(q("귀사에서 수량 조정을 검토할 수 있나요?","您可以查看贵公司的数量调整吗？").text,"贵公司可以考虑调整数量吗？"));
+test("contract consultation and delivery inspection distinguished",()=>{
+ assert.equal(q("별도 협의 없이는 계약이 자동 연장되지 않습니다.","未经单独咨询，合同不会自动延长。").text,"未经另行协商，合同不会自动延长。");
+ assert.equal(q("交货前必须检查商品外观。","제품의 외관은 배송 전에 확인해야 합니다.","zh-Hans").text,"제품의 외관은 인도 전에 확인해야 합니다.");
+});

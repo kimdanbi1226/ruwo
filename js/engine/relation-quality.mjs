@@ -1,6 +1,6 @@
 // Conservative relation checks: cues are evidence, not proof of semantic correctness.
 const simple=t=>!/[。！？!?\n“”‘’「」『』"]|\.(?!\d)/u.test(t.trim().replace(/[。！？.!?]+$/u,""));
-const neg={ko:/않|아니|아닙|없|(?<!잘)못\s|불가|금지|미만|제외|안\s|지\s*말|지\s*마/,zh:/不(?!便|良|错)|没|未|无|勿|禁止|低于|不足|除外/};
+const neg={ko:/않|아니|아닙|없|(?<!잘)못(?:\s|(?=먹|마시|가|하|보|쓰|받))|불가|금지|미만|제외|안\s|지\s*말|지\s*마/,zh:/不(?!便|良|错)|没|未|无|勿|禁止|低于|不足|除外/};
 export function relationQuality({text,source,output}){
  const changes=[],warnings=[];
  const ko=source==="ko";
@@ -34,3 +34,4 @@ export function relationQuality({text,source,output}){
  if(!ko&&/我们|我方/.test(text)&&/당신|귀하|귀사/.test(output)&&!/우리|저희|당사/.test(output))warnings.push("행위 주체 확인");
  return {text:output,changes,warnings:[...new Set(warnings)]};
 }
+

@@ -1,12 +1,13 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
-import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=9";
-import {semanticQuality} from "./semantic-quality.mjs?v=9";
-import {relationQuality} from "./relation-quality.mjs?v=9";
-import {termQuality} from "./term-quality.mjs?v=9";
-import {sameNumericValues} from "./numeric-quality.mjs?v=9";
-import {registerQuality} from "./register-quality.mjs?v=9";
-import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=9";
-export const QUALITY_VERSION="ruwo-quality-9";
+import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=10";
+import {semanticQuality} from "./semantic-quality.mjs?v=10";
+import {relationQuality} from "./relation-quality.mjs?v=10";
+import {termQuality} from "./term-quality.mjs?v=10";
+import {sameNumericValues} from "./numeric-quality.mjs?v=10";
+import {registerQuality} from "./register-quality.mjs?v=10";
+import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=10";
+import {currencyQuality} from "./currency-quality.mjs?v=10";
+export const QUALITY_VERSION="ruwo-quality-10";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -48,7 +49,9 @@ export function improveTranslation({text,source,raw}){
  if(sameNumbers(output,semantic.text)){output=semantic.text;changes.push(...semantic.changes);warnings.push(...semantic.warnings.filter(w=>w!=="부정·대조 관계 확인"));}
  const terms=termQuality({text,source,output});
  if(sameNumbers(output,terms.text)){output=terms.text;changes.push(...terms.changes);warnings.push(...terms.warnings);}
- if(!sameNumbers(text,output))warnings.push("숫자 또는 표기 차이 확인");
+ const currency=currencyQuality({text,source,output});
+ output=currency.text;changes.push(...currency.changes);warnings.push(...currency.warnings);
+ if(!sameNumbers(text,output)&&!currency.numericEquivalent)warnings.push("숫자 또는 표기 차이 확인");
  if(source==="ko"){
   if(/조금/.test(text)&&!/一点|少量|稍微|一些|稍许|少许|一会|片刻|稍等/.test(output))warnings.push("정도·수량 표현 확인");
   if(/계약금/.test(text)&&/首付/.test(output))warnings.push("계약금 용어 확인");

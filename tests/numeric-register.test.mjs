@@ -14,7 +14,8 @@ test("Mandarin clock hours both directions, including ten and twelve",()=>{
 });
 test("numbers outside clock expressions do not disappear",()=>{
  assert.ok(q("수량 120개","数量20件").warnings.length);
- assert.ok(q("가격 12.5달러","价格12美元").warnings.length);
+ assert.equal(q("가격 12.5달러","价格12美元").text,"价格12.5美元");
+ assert.ok(q("가격 12.5달러, 수량 2개","价格12美元，数量2件").warnings.length);
  assert.ok(q("오후 3시와 500개","下午三点和50件").warnings.length);
 });
 test("confirmation request aligns with standalone Chinese sentence",()=>{
