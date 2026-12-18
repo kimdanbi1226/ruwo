@@ -16,3 +16,10 @@ test("quoted and multi-sentence untouched",()=>assert.equal(q("잔금 지급. �
 test("repeated source concept untouched",()=>assert.equal(q("잔금 지급과 잔금 정산","支付余额和结算").changes.length,0));
 test("source identification is reusable",()=>assert.deepEqual(identifyTerms({text:"상업송장과 포장명세서를 보내 주세요.",source:"ko"}).map(x=>x.id),["packing-list","commercial-invoice"]));
 test("quality integration",()=>assert.equal(improveTranslation({text:"잔금은 납품 후 지급합니다.",source:"ko",raw:"余额在交货后支付。"}).text,"尾款在交货后支付。"));
+
+test("aligned sentences retain scoped freight and quotation",()=>assert.equal(q("운임은 견적에 포함되지 않습니다. 추가 비용은 누가 부담하나요?","票价不包括在估算中。 谁支付额外费用？").text,"运费不包括在报价中。 谁支付额外费用？"));
+test("terms in separate sentences respect alignment",()=>assert.equal(q("잔금은 납품 후 지급합니다. 오늘은 쉬세요.","余额在交货后支付。 今天休息吧。").text,"尾款在交货后支付。 今天休息吧。"));
+test("same term across sentences remains conservatively untouched",()=>assert.equal(q("잔금은 납품 후 지급합니다. 잔금은 내일 지급합니다.","余额在交货后支付。 余额明天支付。").changes.length,0));
+test("mismatched sentence boundary untouched",()=>assert.equal(q("잔금은 납품 후 지급합니다. 오늘은 쉬세요.","余额在交货后支付，今天休息吧。").changes.length,0));
+test("questions cannot align with statements",()=>assert.equal(q("잔금은 납품 후 지급합니다. 오늘은 쉬세요.","余额在交货后支付？ 今天休息吧。").changes.length,0));
+test("quoted passage untouched",()=>assert.equal(q("잔금은 납품 후 지급합니다. 그는 “안녕”이라고 했습니다.","余额在交货后支付。 他说你好。").changes.length,0));

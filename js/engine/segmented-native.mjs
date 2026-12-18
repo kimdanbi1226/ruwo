@@ -1,6 +1,6 @@
-import {splitSentences} from "./sentence-translation.mjs?v=13";
-import {improveTranslation} from "./quality.mjs?v=13";
-import {numericFlags} from "./benchmark.mjs?v=13";
+import {splitSentences} from "./sentence-translation.mjs?v=14";
+import {improveTranslation} from "./quality.mjs?v=14";
+import {numericFlags} from "./benchmark.mjs?v=14";
 const q=t=>(t.match(/[?？]/gu)||[]).length;
 const norm=t=>t.normalize("NFKC").replace(/\s+/gu,"").replace(/[。.!！?？]+$/u,"");
 const complete=t=>/[。.!！?？]$/u.test(t.trim());
