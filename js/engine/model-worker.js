@@ -1,4 +1,4 @@
-import { MODEL, LANGUAGE_CODES } from "./config.mjs";
+import { MODEL, LANGUAGE_CODES } from "./config.mjs?v=7";
 let engine;
 let loading = false;
 let busy = false;
@@ -41,3 +41,4 @@ self.addEventListener("message", async ({data}) => {
     self.postMessage({type:"error", message:"모델을 불러오지 못했습니다. 네트워크 또는 기기 메모리를 확인하세요."});
   } finally { loading = false; }
 });
+

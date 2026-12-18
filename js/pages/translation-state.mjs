@@ -1,4 +1,4 @@
-import { initialSource, oppositeLanguage } from "../../data/languages.mjs";
+import { initialSource, oppositeLanguage } from "../../data/languages.mjs?v=7";
 export function createState(source = initialSource, text = "") {
   return { source, target: oppositeLanguage(source), text: String(text), result: null };
 }
@@ -19,3 +19,4 @@ export function countCharacters(text) {
   // Unicode code points: includes whitespace and line breaks; not grapheme clusters.
   return Array.from(text).length;
 }
+

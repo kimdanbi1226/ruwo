@@ -1,4 +1,4 @@
-import {TRADE_CONCEPTS} from "../../data/trade-concepts.mjs";
+import {TRADE_CONCEPTS} from "../../data/trade-concepts.mjs?v=7";
 const single=t=>!/[。！？!?\n“”‘’「」『』"']|\.(?!\d)/u.test(t.trim().replace(/[。！？.!?]+$/u,""));
 const count=(t,re)=>[...t.matchAll(new RegExp(re.source,re.flags.replace(/g/g,"")+"g"))].length;
 export function identifyTerms({text,source}){
@@ -20,3 +20,4 @@ export function termQuality({text,source,output}){
  }
  return {text:output,changes,warnings};
 }
+

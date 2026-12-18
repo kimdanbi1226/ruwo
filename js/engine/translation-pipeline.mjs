@@ -1,7 +1,7 @@
-import {improveTranslation} from "./quality.mjs";
-import {splitSentences} from "./sentence-translation.mjs";
-import {sourceVariant} from "./source-normalization.mjs";
-import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs";
+import {improveTranslation} from "./quality.mjs?v=7";
+import {splitSentences} from "./sentence-translation.mjs?v=7";
+import {sourceVariant} from "./source-normalization.mjs?v=7";
+import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs?v=7";
 export const PIPELINE_VERSION="ruwo-pipeline-3";
 const questions=t=>(t.match(/[?？]/g)||[]).length;
 const quoted=t=>/["“”‘’「」『』]/u.test(t);
@@ -40,3 +40,4 @@ export async function translateWithQuality({text,source,target,signal,translate,
  return {...original,retry:{candidate,...evidence,warnings:[...new Set(candidateWarnings)],segments:parts.length,ms:performance.now()-start,decision:"retain-original"}};
  }catch(e){check();return {...original,retry:{decision:"retry-failed",error:String(e.message||e),ms:performance.now()-start}};}
 }
+

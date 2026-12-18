@@ -1,4 +1,4 @@
-import {numericTokens} from "./numeric-quality.mjs";
+import {numericTokens} from "./numeric-quality.mjs?v=7";
 export function numericFlags(source,output){
  const nums=numericTokens;
  const a=nums(source),b=nums(output),remaining=[...b],missing=[];
