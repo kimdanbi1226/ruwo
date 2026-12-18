@@ -14,3 +14,5 @@ test("quoted text not revised",()=>assert.equal(q("“手续费由谁承担？�
 test("revised document glossary",()=>assert.equal(improveTranslation({text:"수정본을 전달해 주세요.",source:"ko",raw:"请发送修改。"}).text,"请发送修改后的版本。"));
 test("mass production term",()=>assert.equal(improveTranslation({text:"양산 일정을 확인해 주세요.",source:"ko",raw:"请确认大规模生产时间。"}).text,"请确认量产时间。"));
 test("city name preserved",()=>assert.equal(improveTranslation({text:"양산시의 일정을 확인해 주세요.",source:"ko",raw:"请确认梁山市的日程。"}).text,"请确认梁山市的日程。"));
+test("valid revised-document synonyms do not warn",()=>assert.deepEqual(improveTranslation({text:"能否发送修改后的版本？",source:"zh-Hans",raw:"수정된 버전을 보내 주실 수 있습니까?"}).warnings,[]));
+test("valid production synonyms do not warn",()=>assert.deepEqual(improveTranslation({text:"样品确认后才能开始量产。",source:"zh-Hans",raw:"대량 생산은 샘플이 확인된 후에만 시작할 수 있습니다."}).warnings,[]));

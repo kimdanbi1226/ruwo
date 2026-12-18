@@ -1,5 +1,5 @@
-import {TRADE_CONCEPTS} from "../../data/trade-concepts.mjs?v=15";
-import {splitSentences} from "./sentence-translation.mjs?v=15";
+import {TRADE_CONCEPTS} from "../../data/trade-concepts.mjs?v=151";
+import {splitSentences} from "./sentence-translation.mjs?v=151";
 const single=t=>!/[。！？!?\n“”‘’「」『』"']|\.(?!\d)/u.test(t.trim().replace(/[。！？.!?]+$/u,""));
 const count=(t,re)=>[...t.matchAll(new RegExp(re.source,re.flags.replace(/g/g,"")+"g"))].length;
 export function identifyTerms({text,source}){
@@ -15,10 +15,11 @@ function localTermQuality({text,source,output,allowed=null}){
   if(allowed&&!allowed.has(c.id))continue;
   if(count(text,c[lang])!==1)continue;
   const wrong=c[target+"Wrong"];
-  if(!c[target].test(output)&&wrong&&count(output,wrong)===1){
+  const accepted=()=>c[target].test(output)||!!c[target+"Accept"]?.test(output);
+  if(!accepted()&&wrong&&count(output,wrong)===1){
    output=output.replace(wrong,m=>c.id==="cargo-freight"&&target==="ko"?"운임"+({가:"이",를:"을",는:"은",와:"과",로:"으로"}[m.slice(3)]||m.slice(3)):c[target+"Term"]);changes.push("term-"+c.id);
   }
-  if(!c[target].test(output))warnings.push("전문 용어 보존 확인: "+c[lang+"Term"]);
+  if(!accepted())warnings.push("전문 용어 보존 확인: "+c[lang+"Term"]);
  }
  return {text:output,changes,warnings};
 }

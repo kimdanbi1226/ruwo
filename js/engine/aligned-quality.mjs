@@ -1,5 +1,5 @@
-import {splitSentences} from "./sentence-translation.mjs?v=15";
-import {sameNumericValues} from "./numeric-quality.mjs?v=15";
+import {splitSentences} from "./sentence-translation.mjs?v=151";
+import {sameNumericValues} from "./numeric-quality.mjs?v=151";
 // Source-anchored semantic roles. Match a local construction, never a reference sentence.
 const rules=[
  ["whether-not-if","ko",/((?:참석|참여|방문|회신|출국|출근|입금|납품)\s*여부).*?(?:알려|회신|답변)/u,/如果您(参加|参与|访问|回复|出境|上班|付款|交货)，请告诉(我们|我)/gu,(_,action,who)=>"请告诉"+who+"您是否"+action],

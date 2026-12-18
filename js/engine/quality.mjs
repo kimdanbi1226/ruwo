@@ -1,13 +1,13 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
-import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=15";
-import {semanticQuality} from "./semantic-quality.mjs?v=15";
-import {relationQuality} from "./relation-quality.mjs?v=15";
-import {termQuality} from "./term-quality.mjs?v=15";
-import {sameNumericValues} from "./numeric-quality.mjs?v=15";
-import {registerQuality} from "./register-quality.mjs?v=15";
-import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=15";
-import {currencyQuality} from "./currency-quality.mjs?v=15";
-import {alignedQuality} from "./aligned-quality.mjs?v=15";
+import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=151";
+import {semanticQuality} from "./semantic-quality.mjs?v=151";
+import {relationQuality} from "./relation-quality.mjs?v=151";
+import {termQuality} from "./term-quality.mjs?v=151";
+import {sameNumericValues} from "./numeric-quality.mjs?v=151";
+import {registerQuality} from "./register-quality.mjs?v=151";
+import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=151";
+import {currencyQuality} from "./currency-quality.mjs?v=151";
+import {alignedQuality} from "./aligned-quality.mjs?v=151";
 export const QUALITY_VERSION="ruwo-quality-14";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
