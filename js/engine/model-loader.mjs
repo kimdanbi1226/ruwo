@@ -1,5 +1,5 @@
 // No download occurs until load() is called with explicit consent.
-export function createModelLoader({ workerFactory = () => new Worker(new URL("./model-worker.js?v=8", import.meta.url), {type:"module"}), onState = () => {}, timeoutMs = 600000 } = {}) {
+export function createModelLoader({ workerFactory = () => new Worker(new URL("./model-worker.js?v=9", import.meta.url), {type:"module"}), onState = () => {}, timeoutMs = 600000 } = {}) {
   let worker = null, timer = null, status = "idle", pending = null, sequence = 0;
   function settle(error, value) { if (!pending) return; const p = pending; pending = null; clearTimeout(p.timer); if (error) p.reject(new Error(error)); else p.resolve(value); }
   function emit(next, detail = {}) { status = next; onState({status, ...detail}); }

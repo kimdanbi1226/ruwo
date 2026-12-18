@@ -1,8 +1,8 @@
-import {languages} from "../../data/languages.mjs?v=8";
-import {createState,setSource,setTarget,swapLanguages,setText,countCharacters} from "./translation-state.mjs?v=8";
-import {createNativeTranslator} from "../engine/native-translator.mjs?v=8";
-import {translateWithQuality,PIPELINE_VERSION} from "../engine/translation-pipeline.mjs?v=8";
-import {QUALITY_VERSION} from "../engine/quality.mjs?v=8";
+import {languages} from "../../data/languages.mjs?v=9";
+import {createState,setSource,setTarget,swapLanguages,setText,countCharacters} from "./translation-state.mjs?v=9";
+import {createNativeTranslator} from "../engine/native-translator.mjs?v=9";
+import {translateWithQuality,PIPELINE_VERSION} from "../engine/translation-pipeline.mjs?v=9";
+import {QUALITY_VERSION} from "../engine/quality.mjs?v=9";
 const $=id=>document.getElementById(id);
 const source=$("source-language"),target=$("target-language"),swap=$("swap-languages"),input=$("source-text"),clear=$("clear-source"),count=$("character-count"),result=$("translation-result"),feedback=$("local-feedback"),submit=$("translate-submit"),copy=$("copy-result"),consent=$("native-consent"),status=$("service-status"),label=document.querySelector('label[for="source-text"]');
 const qa=new URLSearchParams(location.search).get("qa")==="1",qaRows=[];

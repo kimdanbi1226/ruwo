@@ -1,4 +1,4 @@
-import {numericTokens} from "./numeric-quality.mjs?v=8";
+import {numericTokens} from "./numeric-quality.mjs?v=9";
 export function numericFlags(source,output){
  const nums=numericTokens;
  const a=nums(source),b=nums(output),remaining=[...b],missing=[];
@@ -17,3 +17,10 @@ export async function runBenchmark({cases,modes,translate,isCurrent=()=>true,onR
  return rows;
 }
 
+
+export function latencySummary(values){
+ const ns=values.filter(x=>Number.isFinite(x)&&x>=0).sort((a,b)=>a-b);
+ if(!ns.length)return null;
+ const at=p=>Math.round(ns[Math.max(0,Math.ceil(ns.length*p)-1)]);
+ return {mean:Math.round(ns.reduce((a,b)=>a+b,0)/ns.length),p50:at(.5),p95:at(.95),max:at(1)};
+}

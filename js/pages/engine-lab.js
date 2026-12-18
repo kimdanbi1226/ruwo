@@ -1,11 +1,12 @@
-import {createModelLoader} from "../engine/model-loader.mjs?v=8";
-import {countCharacters} from "./translation-state.mjs?v=8";
-import {translateSegments} from "../engine/sentence-translation.mjs?v=8";
-import {CASES} from "../../data/benchmark-cases.mjs?v=8";
-import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs?v=8";
-import {runBenchmark} from "../engine/benchmark.mjs?v=8";
-import {createNativeTranslator} from "../engine/native-translator.mjs?v=8";
-import {translateWithQuality} from "../engine/translation-pipeline.mjs?v=8";
+import {createModelLoader} from "../engine/model-loader.mjs?v=9";
+import {countCharacters} from "./translation-state.mjs?v=9";
+import {translateSegments} from "../engine/sentence-translation.mjs?v=9";
+import {CASES} from "../../data/benchmark-cases.mjs?v=9";
+import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs?v=9";
+import {CHALLENGE_CASES} from "../../data/challenge-cases.mjs?v=9";
+import {runBenchmark,latencySummary} from "../engine/benchmark.mjs?v=9";
+import {createNativeTranslator} from "../engine/native-translator.mjs?v=9";
+import {translateWithQuality} from "../engine/translation-pipeline.mjs?v=9";
 const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
 const outputs={whole:"",split:"",chrome:""};
@@ -74,13 +75,13 @@ for(const mode of modes){
  $(mode+"-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(outputs[mode]);$(mode+"-status").textContent="결과 복사 완료";}catch{$(mode+"-status").textContent="복사 실패 — 직접 선택해 복사하세요.";}} );
 }
 function appendRow(row){
- const card=document.createElement("article");card.className="lab-result";
- for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.raw!==undefined?"보정 전: "+row.raw:"",row.changes?.length?"보정 규칙: "+row.changes.join(", "):"",row.warnings?.length?"검토 필요: "+row.warnings.join(", "):"",row.retry?.candidate?"추가 번역 후보 ("+(row.retry.decision==="adopt-verified-insertion"?"검증 후 자동 채택":"자동 채택 안 함") + "): "+row.retry.candidate:"",row.ms===null?"시간 미측정":"번역 "+(row.ms/1000).toFixed(2)+"초",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
+ const card=document.createElement("article");card.className="lab-result";card.dataset.qualityVersion=row.qualityVersion||"";
+ for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.raw!==undefined?"보정 전: "+row.raw:"",row.changes?.length?"보정 규칙: "+row.changes.join(", "):"",row.warnings?.length?"검토 필요: "+row.warnings.join(", "):"",row.retry?.candidate?"추가 번역 후보 ("+(row.retry.decision==="adopt-verified-insertion"?"검증 후 자동 채택":"자동 채택 안 함") + "): "+row.retry.candidate:"",row.ms===null?"시간 미측정":"번역 "+row.ms.toFixed(1)+"ms",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
  if(row.status==="ok"){const label=document.createElement("label");label.textContent="수동 종합 평가 ";const select=document.createElement("select");select.className="field";for(const [v,t] of [["unreviewed","미평가"],["pass","통과"],["minor","개선 필요"],["fail","불합격"]]){const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);}select.addEventListener("change",()=>{row.review=select.value;summary();});label.append(select);card.append(label);}
  $("batch-results").append(card);
 }
 function summary(){
- $("batch-summary").textContent=modes.map(m=>{const r=batchRows.filter(x=>x.mode===m),ok=r.filter(x=>x.status==="ok");const avg=ok.length?Math.round(ok.reduce((a,x)=>a+x.ms,0)/ok.length):null;return m+": 성공 "+ok.length+"/"+r.length+", 평균 "+(avg===null?"—":avg+"ms")+", 수동 통과 "+r.filter(x=>x.review==="pass").length+", 미평가 "+ok.filter(x=>x.review==="unreviewed").length;}).join(" | ");
+ $("batch-summary").textContent=modes.map(m=>{const r=batchRows.filter(x=>x.mode===m),ok=r.filter(x=>x.status==="ok");const timing=latencySummary(ok.map(x=>x.ms));const avg=timing?.mean??null;return m+": 성공 "+ok.length+"/"+r.length+", 평균 "+(avg===null?"—":avg+"ms")+", P50 "+(timing?timing.p50+"ms":"—")+", P95 "+(timing?timing.p95+"ms":"—")+", 최대 "+(timing?timing.max+"ms":"—")+", 수동 통과 "+r.filter(x=>x.review==="pass").length+", 미평가 "+ok.filter(x=>x.review==="unreviewed").length;}).join(" | ");
 }
 for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).addEventListener("change",render);
 for(const [button,source,target] of [["prepare-ko","ko","zh-Hans"],["prepare-zh","zh-Hans","ko"]]){
@@ -89,8 +90,8 @@ for(const [button,source,target] of [["prepare-ko","ko","zh-Hans"],["prepare-zh"
 $("batch-stop").addEventListener("click",stop);
 $("batch-run").addEventListener("click",async()=>{
  if($("batch-run").disabled)return;
- const selected=modes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:CASES;
- batchDataset=({10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1"})[scope];
+ const selected=modes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:scope==="challenge"?CHALLENGE_CASES:scope==="full"?[...CASES,...HOLDOUT_CASES,...CHALLENGE_CASES]:CASES;
+ batchDataset=({10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1",challenge:"ruwo-challenge-20-v9",full:"ruwo-combined-110-v9"})[scope];
  const id=++generation;busy="batch";batchRows=[];batchAbort=new AbortController();const signal=batchAbort.signal;
  $("batch-results").replaceChildren();$("batch-progress").max=cases.length*selected.length;$("batch-progress").value=0;$("batch-status").textContent="평가 준비 중";render();summary();
  const unsupported=new Set();
