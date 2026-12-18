@@ -1,4 +1,4 @@
-import { MODEL, LANGUAGE_CODES } from "./config.mjs?v=10";
+import { MODEL, LANGUAGE_CODES } from "./config.mjs?v=11";
 let engine;
 let loading = false;
 let busy = false;

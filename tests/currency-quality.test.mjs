@@ -26,3 +26,17 @@ test("validation distinguishes currency and amount, including signed values",()=
  assert.deepEqual(numericFlags("3000元","3000원"),{missing:["CNY:3000"],extra:["KRW:3000"]});
  const r=run("-3000元","3000위안");assert.equal(r.text,r.raw);assert.ok(r.warnings.includes("금액·통화 단위 보존 확인"));
 });
+test("distinct ordered amounts permit currency-label-only restoration",()=>{
+ const r=run("请在周五之前支付120美元和50元运费。","금요일 전에 $120 및 $50 배송료를 지불하십시오.");
+ assert.equal(r.text,"금요일 전에 $120 및 50위안 배송료를 지불하십시오.");
+ assert.deepEqual(r.warnings,[]);
+ assert.deepEqual(numericFlags("120美元和50元","$120 및 50위안"),{missing:[],extra:[]});
+});
+test("repeated values and reordered amounts remain warning-only",()=>{
+ for(const [s,o] of [["120美元和120元","120달러와 120달러"],["120美元和50元","50달러와 120달러"]]){
+ const r=run(s,o);assert.equal(r.text,r.raw);assert.ok(r.warnings.includes("금액·통화 단위 보존 확인"));}
+});
+test("large currency amounts compare exactly without numeric rounding",()=>{
+ const flags=numericFlags("9007199254740993元","9007199254740992위안");
+ assert.deepEqual(flags,{missing:["CNY:9007199254740993"],extra:["CNY:9007199254740992"]});
+});

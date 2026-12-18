@@ -1,4 +1,4 @@
-import {comparableNumericTokens} from "./currency-quality.mjs?v=10";
+import {comparableNumericTokens} from "./currency-quality.mjs?v=11";
 export function numericFlags(source,output){
  const nums=comparableNumericTokens;
  const a=nums(source),b=nums(output),remaining=[...b],missing=[];

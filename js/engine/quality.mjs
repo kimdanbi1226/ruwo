@@ -1,13 +1,13 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
-import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=10";
-import {semanticQuality} from "./semantic-quality.mjs?v=10";
-import {relationQuality} from "./relation-quality.mjs?v=10";
-import {termQuality} from "./term-quality.mjs?v=10";
-import {sameNumericValues} from "./numeric-quality.mjs?v=10";
-import {registerQuality} from "./register-quality.mjs?v=10";
-import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=10";
-import {currencyQuality} from "./currency-quality.mjs?v=10";
-export const QUALITY_VERSION="ruwo-quality-10";
+import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=11";
+import {semanticQuality} from "./semantic-quality.mjs?v=11";
+import {relationQuality} from "./relation-quality.mjs?v=11";
+import {termQuality} from "./term-quality.mjs?v=11";
+import {sameNumericValues} from "./numeric-quality.mjs?v=11";
+import {registerQuality} from "./register-quality.mjs?v=11";
+import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=11";
+import {currencyQuality} from "./currency-quality.mjs?v=11";
+export const QUALITY_VERSION="ruwo-quality-11";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
