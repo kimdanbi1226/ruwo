@@ -1,4 +1,4 @@
-import { initialSource, oppositeLanguage } from "../../data/languages.mjs?v=7";
+import { initialSource, oppositeLanguage } from "../../data/languages.mjs?v=8";
 export function createState(source = initialSource, text = "") {
   return { source, target: oppositeLanguage(source), text: String(text), result: null };
 }

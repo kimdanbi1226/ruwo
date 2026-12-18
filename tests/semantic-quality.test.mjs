@@ -9,4 +9,6 @@ test('shipment distinct from delivery',()=>{assert.equal(run('선적 후 선하�
 test('polite resend',()=>assert.equal(run('첨부 파일을 다시 보내 주실 수 있을까요?','你能重新发送吗？').text,'能否麻烦您重新发送一下？'));
 test('contract deposit ambiguity retained',()=>assert.equal(run('계약금은 환불되지 않습니다.','首付不可退还。').text,'首付不可退还。'));
 test('valid small quantity',()=>assert.deepEqual(run('우유를 조금 넣어 주세요.','加入少许牛奶。').warnings,[]));
-test('location omission flagged',()=>assert.ok(run('这附近有药店吗？','약국이 있나요?','zh-Hans').warnings.includes('장소 범위 확인')));
+test('explicit nearby location restored in positive existential question',()=>{for(const [s,o] of [['这附近有药店吗？','약국이 있나요?'],['请问这附近有营业到很晚的药店吗？','늦게까지 영업하는 약국이 있나요?']]){const r=run(s,o,'zh-Hans');assert.equal(r.text,'이 근처에 '+o);assert.deepEqual(r.warnings,[]);}});
+test('ambiguous nearby location still warned, not altered',()=>{for(const s of ['这附近没有药店吗？','附近有药店吗？','这附近有药店吗？你知道吗？']){const r=run(s,'약국이 있나요?','zh-Hans');assert.equal(r.text,r.raw);assert.ok(r.warnings.includes('장소 범위 확인'));}});
+

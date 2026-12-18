@@ -18,8 +18,9 @@ export function verifiedWalkingInsertion({text,source,target,variant,base,candid
  // Only simple travel-duration questions with no quote, negation, or competing movement mode.
  if(!/^走到[^。！？!?\n，,；;]{1,30}(?:多久|多长时间)[？?]$/u.test(text.trim())||/不|没|未|无|别|乘|坐车|开车|跑步|骑|步行/.test(text))return false;
  const a=normalize(base),b=normalize(candidate);
- if(/걸어서|도보로|걷는/.test(a))return false;
- const pattern=/(까지|에) (걸어서|도보로) (?=얼마나|몇\s*분|몇\s*시간)/gu;
+ if(/걸어서|도보로|걷는|걸어가/.test(a))return false;
+ const pattern=/(까지|에) (걸어서|도보로|걸어가는 데|걸어가면) (?=얼마나|몇\s*분|몇\s*시간)/gu;
  const hits=[...b.matchAll(pattern)];
  return hits.length===1&&b.replace(pattern,"$1 ")===a;
 }
+
