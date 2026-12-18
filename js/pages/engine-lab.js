@@ -75,7 +75,7 @@ for(const mode of modes){
 }
 function appendRow(row){
  const card=document.createElement("article");card.className="lab-result";
- for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.raw!==undefined?"보정 전: "+row.raw:"",row.changes?.length?"보정 규칙: "+row.changes.join(", "):"",row.warnings?.length?"검토 필요: "+row.warnings.join(", "):"",row.retry?.candidate?"추가 번역 후보 (자동 채택 안 함): "+row.retry.candidate:"",row.ms===null?"시간 미측정":"번역 "+(row.ms/1000).toFixed(2)+"초",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
+ for(const value of [row.id+" · "+row.category+" · "+row.mode+" · "+row.status, "원문: "+row.text,"참조: "+row.reference,"출력: "+(row.output||row.error||""),row.raw!==undefined?"보정 전: "+row.raw:"",row.changes?.length?"보정 규칙: "+row.changes.join(", "):"",row.warnings?.length?"검토 필요: "+row.warnings.join(", "):"",row.retry?.candidate?"추가 번역 후보 ("+(row.retry.decision==="adopt-verified-insertion"?"검증 후 자동 채택":"자동 채택 안 함") + "): "+row.retry.candidate:"",row.ms===null?"시간 미측정":"번역 "+(row.ms/1000).toFixed(2)+"초",row.flags?"숫자 검토: 누락 "+(row.flags.missing.join(", ")||"없음")+" / 추가 "+(row.flags.extra.join(", ")||"없음"):""]){const p=document.createElement("p");p.textContent=value;card.append(p);}
  if(row.status==="ok"){const label=document.createElement("label");label.textContent="수동 종합 평가 ";const select=document.createElement("select");select.className="field";for(const [v,t] of [["unreviewed","미평가"],["pass","통과"],["minor","개선 필요"],["fail","불합격"]]){const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);}select.addEventListener("change",()=>{row.review=select.value;summary();});label.append(select);card.append(label);}
  $("batch-results").append(card);
 }
@@ -106,3 +106,4 @@ $("batch-run").addEventListener("click",async()=>{
 });
 $("batch-export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({dataset:batchDataset,createdAt:new Date().toISOString(),rows:batchRows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ruwo-benchmark.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 window.addEventListener("pagehide",stop);$("input").lang="ko";render();
+

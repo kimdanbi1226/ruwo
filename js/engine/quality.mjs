@@ -3,7 +3,9 @@ import {applyContextRules,contextWarnings} from "./context-quality.mjs";
 import {semanticQuality} from "./semantic-quality.mjs";
 import {relationQuality} from "./relation-quality.mjs";
 import {termQuality} from "./term-quality.mjs";
-export const QUALITY_VERSION="ruwo-quality-6";
+import {sameNumericValues} from "./numeric-quality.mjs";
+import {registerQuality} from "./register-quality.mjs";
+export const QUALITY_VERSION="ruwo-quality-7";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -17,8 +19,7 @@ const rules=[
  ["timely-zh", "zh-Hans", /及时告诉/, /시간에 알려/g, "제때 알려"],
  ["attachment-zh", "zh-Hans", /附件.*重新发送/s, /다시 보내는 데 문제가 있습니까/g, "다시 보내 주실 수 있습니까"]
 ];
-function numbers(t){return t.normalize("NFKC").replace(/(\d{1,2}):00\b/g,"$1").match(/\d+(?:[.,]\d+)*/g)||[];}
-function sameNumbers(a,b){return JSON.stringify(numbers(a).sort())===JSON.stringify(numbers(b).sort());}
+const sameNumbers=sameNumericValues;
 export function improveTranslation({text,source,raw}){
  if(typeof text!=="string"||typeof raw!=="string"||!raw.trim())throw new TypeError("invalid translation");
  let output=raw;const changes=[],warnings=[];
@@ -57,6 +58,9 @@ export function improveTranslation({text,source,raw}){
  if(sameNumbers(output,contextual.text)){output=contextual.text;changes.push(...contextual.changes);}
  const relation=relationQuality({text,source,output});
  if(sameNumbers(output,relation.text)){output=relation.text;changes.push(...relation.changes);warnings.push(...relation.warnings);}
+ const register=registerQuality({text,source,output});
+ if(sameNumbers(output,register.text)){output=register.text;changes.push(...register.changes);}
  warnings.push(...contextWarnings({text,source,output}));
  return {text:output,raw,changes,warnings:[...new Set(warnings)],version:QUALITY_VERSION};
 }
+
