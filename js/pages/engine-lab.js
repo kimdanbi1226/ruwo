@@ -1,14 +1,15 @@
-import {createModelLoader} from "../engine/model-loader.mjs?v=14";
-import {countCharacters} from "./translation-state.mjs?v=14";
-import {translateSegments} from "../engine/sentence-translation.mjs?v=14";
-import {CASES} from "../../data/benchmark-cases.mjs?v=14";
-import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs?v=14";
-import {CHALLENGE_CASES} from "../../data/challenge-cases.mjs?v=14";
-import {runBenchmark,latencySummary} from "../engine/benchmark.mjs?v=14";
-import {createNativeTranslator} from "../engine/native-translator.mjs?v=14";
-import {translateWithQuality} from "../engine/translation-pipeline.mjs?v=14";
-import {ENGINE_COMPARISON_CASES} from "../../data/engine-comparison-cases.mjs?v=14";
-import {segmentedNative} from "../engine/segmented-native.mjs?v=14";
+import {QUALITY_GENERALIZATION_CASES} from "../../data/quality-generalization-cases.mjs?v=15";
+import {createModelLoader} from "../engine/model-loader.mjs?v=15";
+import {countCharacters} from "./translation-state.mjs?v=15";
+import {translateSegments} from "../engine/sentence-translation.mjs?v=15";
+import {CASES} from "../../data/benchmark-cases.mjs?v=15";
+import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs?v=15";
+import {CHALLENGE_CASES} from "../../data/challenge-cases.mjs?v=15";
+import {runBenchmark,latencySummary} from "../engine/benchmark.mjs?v=15";
+import {createNativeTranslator} from "../engine/native-translator.mjs?v=15";
+import {translateWithQuality} from "../engine/translation-pipeline.mjs?v=15";
+import {ENGINE_COMPARISON_CASES} from "../../data/engine-comparison-cases.mjs?v=15";
+import {segmentedNative} from "../engine/segmented-native.mjs?v=15";
 const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
 const batchModes=[...modes,"native-raw","native-split"];
@@ -94,8 +95,8 @@ for(const [button,source,target] of [["prepare-ko","ko","zh-Hans"],["prepare-zh"
 $("batch-stop").addEventListener("click",stop);
 $("batch-run").addEventListener("click",async()=>{
  if($("batch-run").disabled)return;
- const selected=batchModes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="compare"?ENGINE_COMPARISON_CASES:scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:scope==="challenge"?CHALLENGE_CASES:scope==="full"?[...CASES,...HOLDOUT_CASES,...CHALLENGE_CASES]:CASES;
- batchDataset=({compare:"ruwo-engine-comparison-20-v13",10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1",challenge:"ruwo-challenge-20-v9",full:"ruwo-combined-110-v9"})[scope];
+ const selected=batchModes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="generalization"?QUALITY_GENERALIZATION_CASES:scope==="compare"?ENGINE_COMPARISON_CASES:scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:scope==="challenge"?CHALLENGE_CASES:scope==="full"?[...CASES,...HOLDOUT_CASES,...CHALLENGE_CASES]:CASES;
+ batchDataset=({generalization:"ruwo-generalization-12-v15",compare:"ruwo-engine-comparison-20-v13",10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1",challenge:"ruwo-challenge-20-v9",full:"ruwo-combined-110-v9"})[scope];
  const id=++generation;busy="batch";batchRows=[];batchAbort=new AbortController();const signal=batchAbort.signal;
  $("batch-results").replaceChildren();$("batch-progress").max=cases.length*selected.length;$("batch-progress").value=0;$("batch-status").textContent="평가 준비 중";render();summary();
  const unsupported=new Set();

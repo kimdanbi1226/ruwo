@@ -1,13 +1,14 @@
 // Source-gated, conservative post-editing. No reference translations at runtime.
-import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=14";
-import {semanticQuality} from "./semantic-quality.mjs?v=14";
-import {relationQuality} from "./relation-quality.mjs?v=14";
-import {termQuality} from "./term-quality.mjs?v=14";
-import {sameNumericValues} from "./numeric-quality.mjs?v=14";
-import {registerQuality} from "./register-quality.mjs?v=14";
-import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=14";
-import {currencyQuality} from "./currency-quality.mjs?v=14";
-export const QUALITY_VERSION="ruwo-quality-13";
+import {applyContextRules,contextWarnings} from "./context-quality.mjs?v=15";
+import {semanticQuality} from "./semantic-quality.mjs?v=15";
+import {relationQuality} from "./relation-quality.mjs?v=15";
+import {termQuality} from "./term-quality.mjs?v=15";
+import {sameNumericValues} from "./numeric-quality.mjs?v=15";
+import {registerQuality} from "./register-quality.mjs?v=15";
+import {intentQuality,intentWarnings} from "./intent-quality.mjs?v=15";
+import {currencyQuality} from "./currency-quality.mjs?v=15";
+import {alignedQuality} from "./aligned-quality.mjs?v=15";
+export const QUALITY_VERSION="ruwo-quality-14";
 const rules=[
  ["packing-ko", "ko", /포장\s*명세서/, /包装声明/g, "装箱单"],
  ["freight-ko", "ko", /운임[^.!?。！？\n]*관세|관세[^.!?。！？\n]*운임/, /票价/g, "运费"],
@@ -64,6 +65,8 @@ export function improveTranslation({text,source,raw}){
  if(sameNumbers(output,contextual.text)){output=contextual.text;changes.push(...contextual.changes);}
  const relation=relationQuality({text,source,output});
  if(sameNumbers(output,relation.text)){output=relation.text;changes.push(...relation.changes);warnings.push(...relation.warnings);}
+ const aligned=alignedQuality({text,source,output});
+ if(sameNumbers(output,aligned.text)){output=aligned.text;changes.push(...aligned.changes);}
  const register=registerQuality({text,source,output});
  if(sameNumbers(output,register.text)){output=register.text;changes.push(...register.changes);}
  warnings.push(...contextWarnings({text,source,output}),...intentWarnings({text,source,output}));

@@ -8,6 +8,8 @@ export const TRADE_CONCEPTS=[
  {id:"commercial-invoice",ko:/상업\s*송장/u,zh:/商业发票/u,koTerm:"상업송장",zhTerm:"商业发票"},
  {id:"minimum-order",ko:/최소\s*주문\s*수량/u,zh:/最低起订量|最小订单数量/u,koTerm:"최소 주문 수량",zhTerm:"最低起订量"},
  {id:"origin",ko:/원산지/u,zh:/原产地|原产国/u,koTerm:"원산지",zhTerm:"原产地"},
+ {id:"mass-production",ko:/양산/u,zh:/量产/u,koContext:/일정|계획|준비|시작|샘플|시제품|생산/u,zhContext:/时间|计划|安排|样品|试产|开始|准备/u,koExclude:/우산|양산시|지역/u,zhExclude:/伞/u,zhWrong:/大规模生产/g,koTerm:"양산",zhTerm:"量产"},
+ {id:"revised-document",ko:/수정본/u,zh:/修改后的版本|修订版/u,koContext:/보내|전달|첨부|파일|문서|확인|제출/u,zhContext:/发|传|附件|文件|确认|提交/u,koExclude:/수정\s*사항|수정\s*방법/u,zhExclude:/发布|公布|发表/u,zhWrong:/修改(?=吗|吧|[。！？?!])/g,koTerm:"수정본",zhTerm:"修改后的版本"},
  {id:"shipment",ko:/선적/u,zh:/装运/u,koContext:/선하\s*증권|잔금|화물|선박/u,zhContext:/提单|尾款|货物|船舶/u,koExclude:/발송|배송/u,zhExclude:/发货|配送|送达/u,koWrong:/배송(?=\s*(?:전|후|이|을|완료))/g,zhWrong:/发货/g,koTerm:"선적",zhTerm:"装运"}
 ];
 
