@@ -1,14 +1,18 @@
-import {createModelLoader} from "../engine/model-loader.mjs?v=12";
-import {countCharacters} from "./translation-state.mjs?v=12";
-import {translateSegments} from "../engine/sentence-translation.mjs?v=12";
-import {CASES} from "../../data/benchmark-cases.mjs?v=12";
-import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs?v=12";
-import {CHALLENGE_CASES} from "../../data/challenge-cases.mjs?v=12";
-import {runBenchmark,latencySummary} from "../engine/benchmark.mjs?v=12";
-import {createNativeTranslator} from "../engine/native-translator.mjs?v=12";
-import {translateWithQuality} from "../engine/translation-pipeline.mjs?v=12";
+import {createModelLoader} from "../engine/model-loader.mjs?v=13";
+import {countCharacters} from "./translation-state.mjs?v=13";
+import {translateSegments} from "../engine/sentence-translation.mjs?v=13";
+import {CASES} from "../../data/benchmark-cases.mjs?v=13";
+import {HOLDOUT_CASES} from "../../data/holdout-cases.mjs?v=13";
+import {CHALLENGE_CASES} from "../../data/challenge-cases.mjs?v=13";
+import {runBenchmark,latencySummary} from "../engine/benchmark.mjs?v=13";
+import {createNativeTranslator} from "../engine/native-translator.mjs?v=13";
+import {translateWithQuality} from "../engine/translation-pipeline.mjs?v=13";
+import {ENGINE_COMPARISON_CASES} from "../../data/engine-comparison-cases.mjs?v=13";
+import {segmentedNative} from "../engine/segmented-native.mjs?v=13";
 const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
+const batchModes=[...modes,"native-raw","native-split"];
+const isNative=m=>m==="chrome"||m.startsWith("native-");
 const outputs={whole:"",split:"",chrome:""};
 let busy=null,generation=0,availability=null,chromeSession=null,chromeAbort=null;
 let batchDataset="ruwo-holdout-30-v1";
@@ -18,10 +22,10 @@ const options=()=>({sourceLanguage:pair().source,targetLanguage:pair().target});
 const availableAPI=()=>globalThis.Translator;
 function render(){
  $("prepare-ko").disabled=!!busy||!batchNative.supported||!$("batch-consent").checked||batchNative.ready("ko","zh-Hans");$("prepare-zh").disabled=!!busy||!batchNative.supported||!$("batch-consent").checked||batchNative.ready("zh-Hans","ko");
- const selected=modes.filter(m=>$("batch-"+m).checked);
- $("batch-run").disabled=!!busy||loader.status==="loading"||!selected.length||selected.some(m=>m!=="chrome"&&loader.status!=="ready")||(selected.includes("chrome")&&(!batchNative.supported||!$("batch-consent").checked||!batchNative.ready("ko","zh-Hans")||!batchNative.ready("zh-Hans","ko")));
+ const selected=batchModes.filter(m=>$("batch-"+m).checked);
+ $("batch-run").disabled=!!busy||loader.status==="loading"||!selected.length||selected.some(m=>!isNative(m)&&loader.status!=="ready")||(selected.some(isNative)&&(!batchNative.supported||!$("batch-consent").checked||!batchNative.ready("ko","zh-Hans")||!batchNative.ready("zh-Hans","ko")));
  $("batch-stop").disabled=busy!=="batch";$("batch-export").disabled=!!busy||!batchRows.length;
- for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).disabled=!!busy;
+ for(const k of ["batch-size",...batchModes.map(m=>"batch-"+m),"batch-consent"])$(k).disabled=!!busy;
  const ready=loader.status==="ready",loading=loader.status==="loading",valid=$("input").value.trim()&&countCharacters($("input").value)<=200;
  $("consent").disabled=loading||ready||!!busy;$("load").disabled=!$("consent").checked||loading||ready||!!busy;$("cancel").disabled=!loading&&!ready&&!busy;
  for(const id of ["direction","sample","input","regression","chrome-check","chrome-consent"])$(id).disabled=!!busy;
@@ -81,22 +85,25 @@ function appendRow(row){
  $("batch-results").append(card);
 }
 function summary(){
- $("batch-summary").textContent=modes.map(m=>{const r=batchRows.filter(x=>x.mode===m),ok=r.filter(x=>x.status==="ok");const timing=latencySummary(ok.map(x=>x.ms));const avg=timing?.mean??null;return m+": 성공 "+ok.length+"/"+r.length+", 평균 "+(avg===null?"—":avg+"ms")+", P50 "+(timing?timing.p50+"ms":"—")+", P95 "+(timing?timing.p95+"ms":"—")+", 최대 "+(timing?timing.max+"ms":"—")+", 수동 통과 "+r.filter(x=>x.review==="pass").length+", 미평가 "+ok.filter(x=>x.review==="unreviewed").length;}).join(" | ");
+ $("batch-summary").textContent=batchModes.filter(m=>batchRows.some(x=>x.mode===m)).map(m=>{const r=batchRows.filter(x=>x.mode===m),ok=r.filter(x=>x.status==="ok");const timing=latencySummary(ok.map(x=>x.ms));const avg=timing?.mean??null;return m+": 성공 "+ok.length+"/"+r.length+", 평균 "+(avg===null?"—":avg+"ms")+", P50 "+(timing?timing.p50+"ms":"—")+", P95 "+(timing?timing.p95+"ms":"—")+", 최대 "+(timing?timing.max+"ms":"—")+", 수동 통과 "+r.filter(x=>x.review==="pass").length+", 미평가 "+ok.filter(x=>x.review==="unreviewed").length;}).join(" | ");
 }
-for(const k of ["batch-size","batch-whole","batch-split","batch-chrome","batch-consent"])$(k).addEventListener("change",render);
+for(const k of ["batch-size",...batchModes.map(m=>"batch-"+m),"batch-consent"])$(k).addEventListener("change",render);
 for(const [button,source,target] of [["prepare-ko","ko","zh-Hans"],["prepare-zh","zh-Hans","ko"]]){
  $(button).addEventListener("click",async()=>{if($(button).disabled)return;const id=++generation;busy="prepare";batchAbort=new AbortController();const signal=batchAbort.signal;render();try{await batchNative.prepare(source,target,{signal,onProgress:p=>{if(id===generation)$("batch-ready").textContent="모델 준비 "+Math.round(p*100)+"%";}});if(id===generation)$("batch-ready").textContent="한→중 "+(batchNative.ready("ko","zh-Hans")?"준비 완료":"미준비")+" / 중→한 "+(batchNative.ready("zh-Hans","ko")?"준비 완료":"미준비");}catch(e){if(id===generation)$("batch-ready").textContent="준비 실패: "+e.message;}finally{if(id===generation){busy=null;batchAbort=null;render();}}});
 }
 $("batch-stop").addEventListener("click",stop);
 $("batch-run").addEventListener("click",async()=>{
  if($("batch-run").disabled)return;
- const selected=modes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:scope==="challenge"?CHALLENGE_CASES:scope==="full"?[...CASES,...HOLDOUT_CASES,...CHALLENGE_CASES]:CASES;
- batchDataset=({10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1",challenge:"ruwo-challenge-20-v9",full:"ruwo-combined-110-v9"})[scope];
+ const selected=batchModes.filter(m=>$("batch-"+m).checked),scope=$("batch-size").value,cases=scope==="compare"?ENGINE_COMPARISON_CASES:scope==="10"?CASES.filter(c=>c.id.split("-")[1]==="1"):scope==="holdout"?HOLDOUT_CASES:scope==="all"?[...CASES,...HOLDOUT_CASES]:scope==="challenge"?CHALLENGE_CASES:scope==="full"?[...CASES,...HOLDOUT_CASES,...CHALLENGE_CASES]:CASES;
+ batchDataset=({compare:"ruwo-engine-comparison-20-v13",10:"ruwo-smoke-10-v1",60:"ruwo-initial-60-v1",holdout:"ruwo-holdout-30-v1",all:"ruwo-combined-90-v1",challenge:"ruwo-challenge-20-v9",full:"ruwo-combined-110-v9"})[scope];
  const id=++generation;busy="batch";batchRows=[];batchAbort=new AbortController();const signal=batchAbort.signal;
  $("batch-results").replaceChildren();$("batch-progress").max=cases.length*selected.length;$("batch-progress").value=0;$("batch-status").textContent="평가 준비 중";render();summary();
  const unsupported=new Set();
  try{await runBenchmark({cases,modes:selected,isCurrent:()=>id===generation,onRow:(row,n)=>{batchRows.push(row);appendRow(row);$("batch-progress").value=n;$("batch-status").textContent=n+" / "+$("batch-progress").max+" 실행 완료";summary();},translate:async(c,m)=>{
  let session,start;
+ if(m==="native-raw"||m==="native-split"){
+ start=performance.now();const request={text:c.text,source:c.source,target:c.target,signal};const text=m==="native-raw"?await batchNative.translate(request):(await segmentedNative({...request,translate:r=>batchNative.translate(r)})).text;return {text,ms:performance.now()-start};
+ }
  if(m==="chrome"){
  start=performance.now();const quality=await translateWithQuality({text:c.text,source:c.source,target:c.target,signal,translate:r=>batchNative.translate(r)});return {...quality,ms:performance.now()-start};
  }

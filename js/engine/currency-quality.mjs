@@ -1,4 +1,4 @@
-import {sameNumericValues,numericTokens} from "./numeric-quality.mjs?v=12";
+import {sameNumericValues,numericTokens} from "./numeric-quality.mjs?v=13";
 const units=new Map(Object.entries({
  "人民币":"CNY","元":"CNY","위안":"CNY","CNY":"CNY","RMB":"CNY",
  "美元":"USD","미국 달러":"USD","달러":"USD","USD":"USD","$":"USD",

@@ -1,8 +1,9 @@
-import {improveTranslation} from "./quality.mjs?v=12";
-import {splitSentences} from "./sentence-translation.mjs?v=12";
-import {sourceVariant} from "./source-normalization.mjs?v=12";
-import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs?v=12";
-export const PIPELINE_VERSION="ruwo-pipeline-4";
+import {improveTranslation} from "./quality.mjs?v=13";
+import {splitSentences} from "./sentence-translation.mjs?v=13";
+import {sourceVariant} from "./source-normalization.mjs?v=13";
+import {evaluateCandidate,verifiedWalkingInsertion} from "./candidate-selection.mjs?v=13";
+import {verifiedQuestionRecovery} from "./segmented-native.mjs?v=13";
+export const PIPELINE_VERSION="ruwo-pipeline-5";
 const questions=t=>(t.match(/[?？]/g)||[]).length;
 const quoted=t=>/["“”‘’「」『』]/u.test(t);
 export async function translateWithQuality({text,source,target,signal,translate,onRetry=()=>{}}){
@@ -36,8 +37,8 @@ export async function translateWithQuality({text,source,target,signal,translate,
  const candidate=outputs.map(x=>x.text.trim()).join(target==="ko"?" ":"");
  const candidateWarnings=[...new Set([...outputs.flatMap(x=>x.warnings),...improveTranslation({text,source,raw:candidate}).warnings,...(questions(text)>questions(candidate)?["질문 문장 누락 또는 문장부호 확인"]:[])])];
  const evidence=evaluateCandidate({text,base:base.text,candidate,warnings,candidateWarnings});
- // Candidate is a suggestion only: punctuation/number checks cannot establish semantic equivalence.
- return {...original,retry:{candidate,...evidence,warnings:[...new Set(candidateWarnings)],segments:parts.length,ms:performance.now()-start,decision:"retain-original"}};
+ const adopt=verifiedQuestionRecovery({text,source,target,base:base.text,parts,outputs,candidate,warnings,candidateWarnings});
+ return {...original,...(adopt?{text:candidate,warnings:candidateWarnings,changes:[...base.changes,"verified-question-recovery"]}:{}),retry:{candidate,...evidence,warnings:[...new Set(candidateWarnings)],segments:parts.length,ms:performance.now()-start,decision:adopt?"adopt-verified-insertion":"retain-original"}};
  }catch(e){check();return {...original,retry:{decision:"retry-failed",error:String(e.message||e),ms:performance.now()-start}};}
 }
 
