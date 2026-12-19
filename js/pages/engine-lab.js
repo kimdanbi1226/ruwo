@@ -1,3 +1,4 @@
+import {protectedGlossaryCandidate} from "../engine/protected-glossary-experiment.mjs?v=1";
 import {PRACTICAL_CASES} from "../../data/practical-cases.mjs?v=1";
 import {QUALITY_GENERALIZATION_CASES} from "../../data/quality-generalization-cases.mjs?v=151";
 import {createModelLoader} from "../engine/model-loader.mjs?v=151";
@@ -13,7 +14,7 @@ import {ENGINE_COMPARISON_CASES} from "../../data/engine-comparison-cases.mjs?v=
 import {segmentedNative} from "../engine/segmented-native.mjs?v=151";
 const batchNative=createNativeTranslator();
 const $=id=>document.getElementById(id), modes=["whole","split","chrome"];
-const batchModes=[...modes,"native-raw","native-split"];
+const batchModes=[...modes,"native-raw","native-split","native-glossary"];
 const isNative=m=>m==="chrome"||m.startsWith("native-");
 const outputs={whole:"",split:"",chrome:""};
 let busy=null,generation=0,availability=null,chromeSession=null,chromeAbort=null;
@@ -103,6 +104,7 @@ $("batch-run").addEventListener("click",async()=>{
  const unsupported=new Set();
  try{await runBenchmark({cases,modes:selected,isCurrent:()=>id===generation,onRow:(row,n)=>{batchRows.push(row);appendRow(row);$("batch-progress").value=n;$("batch-status").textContent=n+" / "+$("batch-progress").max+" 실행 완료";summary();},translate:async(c,m)=>{
  let session,start;
+ if(m==="native-glossary"){const start=performance.now();const r=await protectedGlossaryCandidate({text:c.text,source:c.source,signal,translate:(text,signal)=>batchNative.translate({text,source:c.source,target:c.target,signal})});return {...r,ms:performance.now()-start};}
  if(m==="native-raw"||m==="native-split"){
  start=performance.now();const request={text:c.text,source:c.source,target:c.target,signal};const text=m==="native-raw"?await batchNative.translate(request):(await segmentedNative({...request,translate:r=>batchNative.translate(r)})).text;return {text,ms:performance.now()-start};
  }
